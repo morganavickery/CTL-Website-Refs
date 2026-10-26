@@ -1,58 +1,11 @@
-## Shared CtlActivity detail page — used for both Events and Opportunities
-## (Awards / Grants & Funding / Programs & Communities / Past Recipients),
-## since CtlActivity is one unified content type (isEvent/isOpportunity).
-## Matches the URL slug against urlMapPattern. Listing widgets currently
-## link directly to this page's own URL (/centers/ctl/activities/{slug}) —
-## vanity URL forwarding from the listing prefixes isn't configured, since
-## that requires dotCMS admin permissions this team doesn't have. So
-## parentLabel/parentUrl below (used for the "Back to X" link and
-## breadcrumb) are resolved from the matched content's own
-## isEvent/isOpportunity/categories fields instead of the URL. The
-## URI-prefix checks further below are dormant under this setup but left in
-## place — if vanity URLs ever do get configured, point the listing widgets
-## at them and this logic takes over automatically with no further code
-## change needed.
-##
-## An opportunity's "back to X" link/breadcrumb is resolved by category,
-## not by active/expired status: each of the three tag pages (Awards,
-## Grants & Funding, Programs & Communities) hosts both its active AND its
-## closed items in one page (see ctl-content_awards_opportunities.html etc.),
-## so there's no separate "expired" listing page to route back to anymore.
-## Priority when an item carries multiple qualifying categories (e.g. both
-## "Award" and "Grant"): Award > Grants & Funding > Programs & Communities.
-##
-## Page order: title/heading -> date/time/location -> registration box
-## (Add to Calendar + Register/Apply) -> concurrent sessions -> activity
-## description -> contact. Compensation info and the optional submission-track
-## box sit adjacent to the registration box; Downloads sits adjacent to the
-## description.
-##
-## Concurrent Sessions: conference activities (isConference checked) relate
-## to CtlActivitySession sub-records via activitySessions. Grouped by
-## sessionTimeBlock (Text field, 1-6) under headings pulled from the parent's
-## sessiontimeblockdefinitions Key-Value field, sorted within each block by
-## sessionrowsortorder, rendered as an accordion. Each session's collapsible
-## body shows (in order): abstract, Session Materials downloads (if any), then
-## an auto-generated APA7 citation (see that section for date/author details).
-##
-## Need to know:
-## - The URL bar always shows /activities/{slug} for every activity, since
-##   listing widgets link there directly and no vanity URL forwarding is
-##   configured (see header above). The breadcrumb and "Back to X" link
-##   still correctly reflect the source listing — resolved from the matched
-##   item's isEvent/isOpportunity/signupDeadline fields, not the URL. See
-##   the $parentResolved fallback block below.
-## - isConference's checkbox VALUE is capitalized "True", unlike every other
-##   checkbox on CtlActivity (which use lowercase "true").
-## - CtlActivitySession field variables are mixed-case: sessionAbstract is
-##   camelCase, sessionrowsortorder is all-lowercase. sessionTimeBlock is
-##   camelCase and a plain Text field. Empty fields are omitted from the
-##   record entirely, so a blank value and a wrong variable name look the
-##   same — the edit-mode field dump lists the variables actually present.
-## - Never name a #foreach loop variable $session — it collides with
-##   dotCMS/Velocity's built-in HTTP session object and every field reference
-##   inside the loop silently resolves against the wrong object. Use
-##   $sessItem (or similar) instead. Same applies to $request/$response/$user.
+## ============================================================
+## Activity detail page, shared by Events and every Opportunities page.
+## Shows one CtlActivity record, matched to the last part of the URL
+## (/centers/ctl/activities/{slug}): title, date/time/location, the
+## Register/Apply box with Add to Calendar, conference sessions (if any),
+## description, and contact info. The breadcrumb and "Back to" link point
+## to the listing page the activity belongs to (Events, Awards, Grants &
+## Funding, or Programs & Communities).
 ## ============================================================
 
 #set($now = $date.getDate())
@@ -71,13 +24,8 @@
 #set($idxPlus = $idx.intValue() + 1)
 #set($slug = $uri.substring($idxPlus))
 
-## Which listing did this request come in on? Checked first from the
-## pre-forward URI, in case vanity URL forwarding for the listing prefixes
-## ever gets configured (see header above) — until then, every request hits
-## /activities/{slug} directly, so none of these checks ever match,
-## $parentResolved stays false, and parentLabel/parentUrl get resolved from
-## the content's own isEvent/isOpportunity/categories fields below once
-## $item is loaded.
+## Breadcrumb/back link from the URL prefix (only applies if vanity URLs
+## forward here); otherwise resolved from the activity's own fields below.
 #set($parentResolved = true)
 #if($uri.contains("/opportunities/awards/"))
     #set($parentLabel = "Awards")
@@ -122,12 +70,8 @@
         #set($item = $matchList.get(0))
 
         #if(!$parentResolved)
-            ## No vanity URL forwarding is configured (see header), so this
-            ## always runs — resolve breadcrumb/back-link from the content's
-            ## own isEvent/isOpportunity/categories fields. A pure
-            ## opportunity routes by category (Award > Grants & Funding >
-            ## Programs & Communities); anything else (event, or both/
-            ## neither) keeps the Events default above.
+            ## Back link by type: opportunities go to Awards > Grants & Funding >
+            ## Programs & Communities (first match); everything else to Events.
             #set($isEventFallback = $item.isEvent.selectedValues.contains("true"))
             #set($isOppFallback = $item.isOpportunity.selectedValues.contains("true"))
             #if($isOppFallback && !$isEventFallback)
@@ -161,9 +105,7 @@
         ## isConference's checkbox value is capitalized "True", unlike other checkboxes here.
         #set($isConferenceItem = $item.isConference.selectedValues.contains("True"))
 
-        ## Concurrent Sessions diagnostic — fires regardless of whether the
-        ## isConference/activitySessions gate passes, so it shows which check
-        ## is failing rather than just "the section didn't render."
+        ## Edit-mode only: conference session diagnostics.
         #if($EDIT_MODE)
             #set($dbgIsConfRaw = "$!item.isConference.selectedValues")
             #set($dbgIsConfClass = "unknown")
@@ -192,10 +134,8 @@
             </div>
         #end
 
-        ## Past = end date (or start date if no end) strictly before today,
-        ## compared as 'yyyyMMdd' day keys via String.compareTo() — same as the
-        ## Events listing blocks. A raw epoch-ms comparison would mark a
-        ## same-day event past, since date fields resolve to midnight.
+        ## Past = ended before today (or started before today if no end date),
+        ## compared by calendar day so same-day events still count as current.
         #set($isPastEvent = false)
         #if($isEventItem)
             #set($todayKey = $date.format('yyyyMMdd', $now))
@@ -237,7 +177,8 @@
 
             ## ---- 1. Activity title / heading ----
             #if("$!item.thumbnail.fileName" != "")
-                <img src="$item.thumbnail.path$item.thumbnail.fileName" alt="$item.title" class="ctl-detail-thumb" />
+                ## Decorative header image; the title heading below carries the name.
+                <img src="$item.thumbnail.path$item.thumbnail.fileName" alt="" class="ctl-detail-thumb" />
             #end
 
             #if($item.categories && $item.categories.size() > 0)
@@ -255,13 +196,13 @@
             ## ---- 2. Date, time, location ----
             <div class="ctl-info-row ctl-detail-meta-row">
                 #if($isEventItem && "$!item.eventStartDate" != "")
-                    <span><i class="bi bi-calendar-event"></i> $date.format('MMM d', $item.eventStartDate)#if("$!item.eventEndDate" != "" && $item.eventStartDate != $item.eventEndDate) &ndash; $date.format('MMM d, yyyy', $item.eventEndDate)#else, $date.format('yyyy', $item.eventStartDate)#end</span>
+                    <span><i class="bi bi-calendar-event" aria-hidden="true"></i><span class="visually-hidden">Date:</span> $date.format('MMM d', $item.eventStartDate)#if("$!item.eventEndDate" != "" && $item.eventStartDate != $item.eventEndDate) &ndash; $date.format('MMM d, yyyy', $item.eventEndDate)#else, $date.format('yyyy', $item.eventStartDate)#end</span>
                 #end
                 #if($isEventItem && "$!item.eventStartTime" != "")
-                    <span><i class="bi bi-clock"></i> $date.format('h:mma', $item.eventStartTime).toLowerCase()#if("$!item.eventEndTime" != "") &ndash; $date.format('h:mma', $item.eventEndTime).toLowerCase()#end</span>
+                    <span><i class="bi bi-clock" aria-hidden="true"></i><span class="visually-hidden">Time:</span> $date.format('h:mma', $item.eventStartTime).toLowerCase()#if("$!item.eventEndTime" != "") &ndash; $date.format('h:mma', $item.eventEndTime).toLowerCase()#end</span>
                 #end
                 #if($isEventItem && "$!item.eventLocation" != "")
-                    <span><i class="bi bi-geo-alt"></i> $item.eventLocation</span>
+                    <span><i class="bi bi-geo-alt" aria-hidden="true"></i><span class="visually-hidden">Location:</span> $item.eventLocation</span>
                 #end
                 #if($isEventItem && $isPastEvent)
                     <span class="ctl-badge-closed">Past Event</span>
@@ -339,23 +280,21 @@ END:VCALENDAR")
                             <span class="ctl-detail-deadline-text ctl-badge-open">Open</span>
                         #end
                         #if(!$isSignupClosed && "$!item.registerApplyLink" != "" && "$!item.registerApplyLink" != "http://")
-                            <a href="$item.registerApplyLink" target="_blank" class="ctl-btn" aria-label="$ctaLabel for $item.title (opens in new tab)">$ctaLabel</a>
+                            <a href="$item.registerApplyLink" target="_blank" rel="noopener noreferrer" class="ctl-btn">$ctaLabel<span class="visually-hidden"> for $item.title (opens in new tab)</span></a>
                         #end
                         #if($showAddToCalendar)
-                            <a href="data:text/calendar;charset=utf8,${icsEncoded}" download="${slug}.ics" class="ctl-btn" aria-label="Add $item.title to your calendar">
-                                <i class="bi bi-calendar-plus"></i> Add to Calendar
+                            <a href="data:text/calendar;charset=utf8,${icsEncoded}" download="${slug}.ics" class="ctl-btn">
+                                <i class="bi bi-calendar-plus" aria-hidden="true"></i> Add to Calendar<span class="visually-hidden">: $item.title (downloads a calendar file)</span>
                             </a>
                         #end
                     </div>
                 </div>
             #elseif($showAddToCalendar)
-                ## No formal registration/application on this activity, but it's
-                ## still an upcoming dated event -- keep Add to Calendar available
-                ## on its own in a lighter version of the same box.
+                ## No registration, but still upcoming: show Add to Calendar on its own.
                 <div class="ctl-deadline-box">
                     <div class="ctl-info-row">
-                        <a href="data:text/calendar;charset=utf8,${icsEncoded}" download="${slug}.ics" class="ctl-btn" aria-label="Add $item.title to your calendar">
-                            <i class="bi bi-calendar-plus"></i> Add to Calendar
+                        <a href="data:text/calendar;charset=utf8,${icsEncoded}" download="${slug}.ics" class="ctl-btn">
+                            <i class="bi bi-calendar-plus" aria-hidden="true"></i> Add to Calendar<span class="visually-hidden">: $item.title (downloads a calendar file)</span>
                         </a>
                     </div>
                 </div>
@@ -367,10 +306,10 @@ END:VCALENDAR")
                 <div class="ctl-info-row ctl-detail-comp-box">
                     #if("$!item.oppAmountPaid" != "")
                         #set($amtVal = "$!item.oppAmountPaid")
-                        <span><i class="bi bi-cash-stack"></i> <strong>#if($amtVal.matches('^\$?[0-9][0-9,]*(\.[0-9]+)?$') && !$amtVal.startsWith("$"))$#end$amtVal</strong></span>
+                        <span><i class="bi bi-cash-stack" aria-hidden="true"></i><span class="visually-hidden">Compensation:</span> <strong>#if($amtVal.matches('^\$?[0-9][0-9,]*(\.[0-9]+)?$') && !$amtVal.startsWith("$"))$#end$amtVal</strong></span>
                     #end
                     #if("$!item.oppLaborExpectation" != "")
-                        <span><i class="bi bi-info-circle"></i> $item.oppLaborExpectation</span>
+                        <span><i class="bi bi-info-circle" aria-hidden="true"></i><span class="visually-hidden">Expected commitment:</span> $item.oppLaborExpectation</span>
                     #end
                 </div>
             #end
@@ -393,31 +332,24 @@ END:VCALENDAR")
                         #if($isSubmissionClosed)
                             <span class="ctl-badge-closed">Closed</span>
                         #elseif("$!item.submissionLink" != "" && "$!item.submissionLink" != "http://")
-                            <a href="$item.submissionLink" target="_blank" class="ctl-btn" aria-label="Submit for $item.title (opens in new tab)">Submit</a>
+                            <a href="$item.submissionLink" target="_blank" rel="noopener noreferrer" class="ctl-btn">Submit<span class="visually-hidden"> for $item.title (opens in new tab)</span></a>
                         #end
                     </div>
                 </div>
             #end
 
-            ## ---- 4. Concurrent Sessions (if applicable) ----
-            ## Gated on isConference (not just activitySessions.size() > 0) so a
-            ## non-conference activity never shows this UI even if a session got
-            ## related to it by mistake.
+            ## ---- 4. Concurrent Sessions (conferences only) ----
             #if($isConferenceItem && $item.activitySessions && $item.activitySessions.size() > 0)
                 #set($allSessions = [])
                 #foreach($s in $item.activitySessions)
                     #set($dummy = $allSessions.add($s))
                 #end
 
-                ## Acronym -> Bootstrap Icon lookup for session tags (parallel arrays —
-                ## this Velocity engine has no map-literal support). Acronyms:
-                ## DP, PPR, TBC, CC, WSC, ISW, M.
+                ## Session tag acronym -> icon lookup (DP, PPR, TBC, CC, WSC, ISW, M).
                 #set($ctlTagKeys = ["DP", "PPR", "TBC", "CC", "WSC", "ISW", "M"])
                 #set($ctlTagIcons = ["bi-laptop", "bi-journal-bookmark", "bi-people-fill", "bi-briefcase", "bi-heart", "bi-mortarboard", "bi-compass"])
 
-                ## APA7 citation date, shared by every session — CtlActivitySession has
-                ## no date field of its own, so the parent's eventStartDate/eventEndDate
-                ## stands in.
+                ## Citation date for every session comes from the parent activity's dates.
                 #set($citeDateStr = "")
                 #if("$!item.eventStartDate" != "")
                     #set($citeYear = $date.format('yyyy', $item.eventStartDate))
@@ -441,10 +373,7 @@ END:VCALENDAR")
                         sessiontimeblockdefinitions class: $item.sessiontimeblockdefinitions.class.name,
                         keys: $item.sessiontimeblockdefinitions.keySet()
                     </div>
-                    ## Per-session field dump: prints identifier/inode/live/working/modDate
-                    ## alongside each field's raw value + class, to tell a genuinely-blank
-                    ## field apart from a stale/wrong-version object or an unresolved
-                    ## reference (which silently drops the rest of the line too).
+                    ## Edit-mode only: per-session field values.
                     <div class="ctl-debug-box ctl-debug-box--warn ctl-debug-box-sm">
                         &#128027; DEBUG (per-session field dump):<br/>
                         #foreach($dbgS in $allSessions)
@@ -465,13 +394,8 @@ END:VCALENDAR")
                 <div class="ctl-sessions-section ctl-section-divider">
                     <h3 class="ctl-subheading">Sessions</h3>
 
-                    ## Fixed ORDER list, not a numeric [1..20] range — sessionTimeBlock can
-                    ## hold a non-numeric key (e.g. "Lunch") that needs to render between
-                    ## numeric blocks, which a pure ascending-integer loop can't place, and
-                    ## Key-Value field iteration order isn't guaranteed. Add any future
-                    ## non-numeric block key here in its intended position. Any
-                    ## sessionTimeBlock value not in this list is appended after it
-                    ## (in first-seen order) so its sessions still render.
+                    ## Display order of time blocks. Add any new non-numeric block (e.g. "Lunch")
+                    ## here in position; unlisted blocks are shown after these.
                     #set($sessionIdCounter = 0)
                     #set($blockOrder = ["0", "1", "2", "3", "Lunch", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"])
                     #foreach($s in $allSessions)
@@ -495,11 +419,7 @@ END:VCALENDAR")
                         #end
 
                         #if($blockSessions.size() > 0)
-                            ## Bubble sort ascending by sessionrowsortorder (all-lowercase
-                            ## schema variable). Fixed [0..99] bounds + #if guards, not a
-                            ## range derived from blockSessions.size() — see CLAUDE.md's
-                            ## Velocity range-operator gotcha. Read directly as numeric,
-                            ## no String round-trip needed.
+                            ## Sort sessions within the block by sessionrowsortorder.
                             #foreach($i in [0..99])
                                 #if($i < $blockSessions.size())
                                     #foreach($j in [0..99])
@@ -535,10 +455,7 @@ END:VCALENDAR")
                             <div class="ctl-session-block">
                                 <h4 class="ctl-session-block-heading">$blockLabel</h4>
 
-                                ## Loop variable is $sessItem, NOT $session — $session collides
-                                ## with dotCMS/Velocity's built-in HTTP session object, and every
-                                ## $session.xxx reference inside the loop would silently resolve
-                                ## against the wrong object instead of erroring.
+                                ## Don't rename to $session (reserved name in dotCMS).
                                 #foreach($sessItem in $blockSessions)
                                     #set($sessionIdCounter = $sessionIdCounter + 1)
                                     #set($sessionAnchorId = "ctlSession$sessionIdCounter")
@@ -558,12 +475,11 @@ END:VCALENDAR")
                                             <span class="ctl-session-toggle-main">
                                                 <span class="ctl-session-title">$!sessItem.sessionTitle</span>
                                                 <span class="ctl-session-meta">
-                                                    #if("$!sessItem.sessionRoom" != "")<span class="ctl-session-meta-item"><i class="bi bi-geo-alt"></i> $sessItem.sessionRoom</span>#end
-                                                    #if("$!sessItem.sessionSpeakers" != "")<span class="ctl-session-meta-item"><i class="bi bi-people"></i> $sessItem.sessionSpeakers</span>#end
+                                                    #if("$!sessItem.sessionRoom" != "")<span class="ctl-session-meta-item"><i class="bi bi-geo-alt" aria-hidden="true"></i><span class="visually-hidden">Room:</span> $sessItem.sessionRoom</span>#end
+                                                    #if("$!sessItem.sessionSpeakers" != "")<span class="ctl-session-meta-item"><i class="bi bi-people" aria-hidden="true"></i><span class="visually-hidden">Speakers:</span> $sessItem.sessionSpeakers</span>#end
                                                 </span>
                                             </span>
-                                            ## Tags now sit top-right of the tile, next to the chevron,
-                                            ## always visible whether the tile is collapsed or expanded.
+                                            ## Tags sit top-right, next to the chevron, always visible.
                                             <span class="ctl-session-toggle-right">
                                                 #if($tagList.size() > 0)
                                                     <span class="ctl-session-tags">
@@ -574,7 +490,7 @@ END:VCALENDAR")
                                                                     #set($tagIconClass = $ctlTagIcons.get($tk))
                                                                 #end
                                                             #end
-                                                            <span class="ctl-session-tag"><i class="bi $tagIconClass"></i>$tag</span>
+                                                            <span class="ctl-session-tag"><i class="bi $tagIconClass" aria-hidden="true"></i>$tag</span>
                                                         #end
                                                     </span>
                                                 #end
@@ -590,19 +506,19 @@ END:VCALENDAR")
                                                     <span class="ctl-session-materials-label">Session Materials</span>
                                                     #foreach($file in $sessItem.sessionAttachments)
                                                         #if("$!file.ctlAttachmentfile.fileName" != "")
-                                                            <a href="$file.ctlAttachmentfile.path$file.ctlAttachmentfile.fileName" target="_blank" rel="noopener" class="ctl-session-material-link" aria-label="Download $file.ctlAttachmentlabel (opens in new tab)">
-                                                                <i class="bi bi-download"></i> $file.ctlAttachmentlabel
+                                                            #set($fileLabel = "$!file.ctlAttachmentlabel")
+                                                            #if($fileLabel == "")
+                                                                #set($fileLabel = $file.ctlAttachmentfile.fileName)
+                                                            #end
+                                                            <a href="$file.ctlAttachmentfile.path$file.ctlAttachmentfile.fileName" target="_blank" rel="noopener" class="ctl-session-material-link">
+                                                                <i class="bi bi-download" aria-hidden="true"></i> $fileLabel<span class="visually-hidden"> (opens in new tab)</span>
                                                             </a>
                                                         #end
                                                     #end
                                                 </div>
                                             #end
 
-                                            ## APA7 citation: title rendered as entered, not forced to
-                                            ## sentence case (risks mangling acronyms/proper nouns).
-                                            ## sessionSpeakers is plain "First Last, First Last" free
-                                            ## text, so authors render as entered, not inverted to
-                                            ## APA's "Last, F. M." form.
+                                            ## APA 7 citation; title and speaker names appear as entered.
                                             <div class="ctl-session-citation">
                                                 <span class="ctl-session-citation-label">Suggested Citation (APA 7)</span>
                                                 <p class="ctl-session-citation-text">$!sessItem.sessionSpeakers. #if("$!citeDateStr" != "")($citeDateStr).#else(n.d.).#end <em>$!sessItem.sessionTitle</em> [Conference session]. $item.title, SUNY Cortland.</p>
@@ -627,15 +543,19 @@ END:VCALENDAR")
                     <div class="ctl-downloads-list">
                         #foreach($file in $item.attachments)
                             #if("$!file.ctlAttachmentfile.fileName" != "")
-                                <a href="$file.ctlAttachmentfile.path$file.ctlAttachmentfile.fileName" target="_blank" rel="noopener" class="btn btn-default ctl-download-btn" aria-label="Download $file.ctlAttachmentlabel (opens in new tab)">
-                                    <div class="ctl-download-icon-wrap">
+                                #set($fileLabel = "$!file.ctlAttachmentlabel")
+                                #if($fileLabel == "")
+                                    #set($fileLabel = $file.ctlAttachmentfile.fileName)
+                                #end
+                                <a href="$file.ctlAttachmentfile.path$file.ctlAttachmentfile.fileName" target="_blank" rel="noopener" class="btn btn-default ctl-download-btn">
+                                    <div class="ctl-download-icon-wrap" aria-hidden="true">
                                         <div class="ctl-download-icon-inner">
                                             <i class="bi bi-file-earmark-pdf ctl-download-icon"></i>
                                         </div>
                                     </div>
                                     <div class="ctl-download-info">
-                                        <span class="ctl-download-label">$file.ctlAttachmentlabel</span>
-                                        <i class="bi bi-download ctl-download-chevron"></i>
+                                        <span class="ctl-download-label">$fileLabel<span class="visually-hidden"> (download, opens in new tab)</span></span>
+                                        <i class="bi bi-download ctl-download-chevron" aria-hidden="true"></i>
                                     </div>
                                 </a>
                             #end
@@ -645,9 +565,7 @@ END:VCALENDAR")
             #end
 
             ## ---- 6. Contact ----
-            ## primaryContact is free text ("Name, email" format) - the email
-            ## portion (if any) is auto-linked as mailto: via regex; the rest
-            ## of the string renders as plain text.
+            ## Any email address in the contact text becomes a clickable link.
             #if("$!item.primaryContact" != "")
                 #set($contactHtml = $item.primaryContact.replaceAll('([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})', '<a href="mailto:$1">$1</a>'))
                 <dl class="ctl-detail-contact">
@@ -657,7 +575,7 @@ END:VCALENDAR")
             #end
 
             <p class="ctl-detail-back-link">
-                <a href="$parentUrl" class="ctl-link-inherit">&larr; Back to $parentLabel</a>
+                <a href="$parentUrl" class="ctl-link-inherit"><span aria-hidden="true">&larr;</span> Back to $parentLabel</a>
             </p>
 
         </article>
@@ -672,12 +590,19 @@ END:VCALENDAR")
 #end
 
 <script>
+/* Page <h1>, document title, and breadcrumb take the activity title from the
+   rendered .ctl-detail-heading (absent on Not Found / editor views, which
+   leave the template defaults alone). Reading it from the DOM keeps quotes
+   or apostrophes in a title from breaking this script. */
 document.addEventListener('DOMContentLoaded', function() {
+    var heading = document.querySelector('.ctl-detail-heading');
+    var activityTitle = heading ? heading.textContent.trim() : '';
+    if (!activityTitle) { return; }
     var titleBanner = document.querySelector('.page-title h1');
     if (titleBanner) {
-        titleBanner.textContent = '$item.title';
+        titleBanner.textContent = activityTitle;
     }
-    document.title = '$item.title';
+    document.title = activityTitle + ' | Center for Teaching and Learning | SUNY Cortland';
 
     var crumbs = document.querySelectorAll('ol.breadcrumb li.breadcrumb-item');
     if (crumbs.length >= 2) {
@@ -692,14 +617,13 @@ document.addEventListener('DOMContentLoaded', function() {
             parentCrumb.textContent = '$parentLabel';
         }
 
-        activeCrumb.textContent = '$item.title';
+        activeCrumb.textContent = activityTitle;
     }
 });
 
-/* Session accordion toggle -- independent of the title/breadcrumb script
-   above (that block assumes $item exists; the Not Found / editor-preview
-   branches don't render this markup at all, so this binds safely either
-   way). Double-bind guard matches ctl-content_our-services.html's
+/* Session accordion toggle: flips aria-expanded on the button and the
+   hidden attribute on its body. Binds nothing when no sessions render.
+   Double-bind guard matches ctl-content_our-services.html's
    ctl-gh-svc-toggle pattern. */
 document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('.ctl-session-toggle').forEach(function(btn) {

@@ -1,15 +1,5 @@
-## Events — past events listing.
-## Pulls CtlActivity, filters to isEvent + end date strictly before today
-## (day granularity). One of three partitioned event sections — see
-## ctl-content_happening-now-events.html and ctl-content_upcoming-events.html.
-## Sorted most-recent-first (descending by end date). 2-column grid
-## (1-column under 768px); pared-down tiles (no thumbnail/time/location).
-## Whole tile links to the detail page (.stretched-link on the title).
-##
-## Dates compared as 'yyyyMMdd' strings via String.compareTo() (returns a
-## primitive int, sidestepping this engine's broken String < / > operators)
-## rather than raw epoch ms. Manual bubble sort, fixed ranges + #if guards —
-## see the range-operator gotcha in CLAUDE.md.
+## Events: "Past Events" section. Lists events that have already ended,
+## most recent first, in a two-column grid.
 
 #set($now = $date.getDate())
 #set($todayKey = $date.format('yyyyMMdd', $now))
@@ -70,11 +60,12 @@
 
 <!-- .ctl-past-events-grid is defined in the shared stylesheet (styles/ctl-widgets.css). -->
 
-<h2 class="section-title ctl-mt-50">Past Events</h2>
-<div class="ctl-past-events-grid ctl-listing-indent">
+<section aria-labelledby="ctlPastEventsHeading">
+<h2 class="section-title ctl-mt-50" id="ctlPastEventsHeading">Past Events</h2>
+<div class="ctl-past-events-grid ctl-listing-indent"#if($pastList.size() > 0) role="list"#end>
     #if($pastList.size() > 0)
         #foreach($item in $pastList)
-            <div class="ctl-listing-card-compact ctl-hover-lift">
+            <div class="ctl-listing-card-compact ctl-hover-lift" role="listitem">
                 <div class="ctl-listing-head ctl-listing-head-tight">
                     #if($item.categories && $item.categories.size() > 0)
                         <div class="ctl-listing-tags-row">
@@ -91,16 +82,16 @@
                 </div>
                 #if("$!item.eventStartDate" != "")
                     <div class="ctl-listing-meta-single">
-                        <i class="bi bi-calendar-event ctl-listing-meta-icon"></i>
+                        <i class="bi bi-calendar-event ctl-listing-meta-icon" aria-hidden="true"></i><span class="visually-hidden">Date:</span>
                         <span>$date.format('MMM d', $item.eventStartDate)#if("$!item.eventEndDate" != "" && $item.eventStartDate != $item.eventEndDate) &ndash; $date.format('MMM d, yyyy', $item.eventEndDate)#else, $date.format('yyyy', $item.eventStartDate)#end</span>
                     </div>
                 #end
-                <div class="ctl-listing-divider"></div>
+                <div class="ctl-listing-divider" aria-hidden="true"></div>
                 #if("$!item.shortDescription" != "")
                     <div class="ctl-listing-desc-block">$item.shortDescription</div>
                 #end
                 <div>
-                    <a href="/centers/ctl/activities/$item.urlMapPattern" class="btn btn-default btn-sm" aria-label="View details for $item.title">Details</a>
+                    <a href="/centers/ctl/activities/$item.urlMapPattern" class="btn btn-default btn-sm">Details<span class="visually-hidden"> for $item.title</span></a>
                 </div>
             </div>
         #end
@@ -108,3 +99,4 @@
         <p class="ctl-listing-empty">No past events found.</p>
     #end
 </div>
+</section>

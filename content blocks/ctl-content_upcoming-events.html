@@ -1,19 +1,5 @@
-## Events — upcoming events listing.
-## Pulls CtlActivity, filters to isEvent + start date strictly after today
-## (day granularity), or blank dates (ongoing/TBD, sorted last). Single-column
-## cards: thumbnail, categories, date, time, location, description,
-## Register/Details button. Links to the shared activity-detail page.
-## "Happening now" and past events live in their own widgets
-## (ctl-content_happening-now-events.html, ctl-content_past-events_events.html)
-## so the three sections never overlap. Sorted soonest-first.
-## Whole tile links to the detail page (.stretched-link on the title); the
-## Register button still works independently on top of it (z-index rule in
-## the shared stylesheet).
-##
-## Dates compared as 'yyyyMMdd' strings via String.compareTo() (returns a
-## primitive int, sidestepping this engine's broken String < / > operators)
-## rather than raw epoch ms. Manual bubble sort, fixed ranges + #if guards —
-## see the range-operator gotcha in CLAUDE.md.
+## Events: "Upcoming Events" section. Lists events that haven't started
+## yet, soonest first, followed by any without a set date.
 
 #set($now = $date.getDate())
 #set($todayKey = $date.format('yyyyMMdd', $now))
@@ -75,14 +61,15 @@
     </div>
 #end
 
-<h2 class="section-title">Upcoming Events</h2>
-<div class="event-listing-group ctl-listing-indent">
+<section aria-labelledby="ctlUpcomingEventsHeading">
+<h2 class="section-title" id="ctlUpcomingEventsHeading">Upcoming Events</h2>
+<div class="event-listing-group ctl-listing-indent"#if($upcomingList.size() > 0) role="list"#end>
     #if($upcomingList.size() > 0)
         #foreach($item in $upcomingList)
-            <div class="ctl-listing-card ctl-hover-lift">
+            <div class="ctl-listing-card ctl-hover-lift" role="listitem">
                 #if("$!item.thumbnail.fileName" != "")
                     <div class="ctl-listing-thumb-wrap">
-                        <img src="$item.thumbnail.path$item.thumbnail.fileName" alt="$item.title" class="ctl-listing-thumb" />
+                        <img src="$item.thumbnail.path$item.thumbnail.fileName" alt="" class="ctl-listing-thumb" />
                     </div>
                 #end
                 <div class="ctl-listing-body">
@@ -103,35 +90,35 @@
                     <div class="ctl-listing-meta-row">
                         #if("$!item.eventStartDate" != "")
                             <span class="ctl-listing-meta-item">
-                                <i class="bi bi-calendar-event ctl-listing-meta-icon"></i>
+                                <i class="bi bi-calendar-event ctl-listing-meta-icon" aria-hidden="true"></i><span class="visually-hidden">Date:</span>
                                 <span>$date.format('MMM d', $item.eventStartDate)#if("$!item.eventEndDate" != "" && $item.eventStartDate != $item.eventEndDate) &ndash; $date.format('MMM d, yyyy', $item.eventEndDate)#else, $date.format('yyyy', $item.eventStartDate)#end</span>
                             </span>
                         #end
                         #if("$!item.eventStartTime" != "")
-                            <span class="ctl-listing-meta-divider">|</span>
+                            <span class="ctl-listing-meta-divider" aria-hidden="true">|</span>
                             <span class="ctl-listing-meta-item">
-                                <i class="bi bi-clock ctl-listing-meta-icon"></i>
+                                <i class="bi bi-clock ctl-listing-meta-icon" aria-hidden="true"></i><span class="visually-hidden">Time:</span>
                                 <span>$date.format('h:mma', $item.eventStartTime).toLowerCase()#if("$!item.eventEndTime" != "") &ndash; $date.format('h:mma', $item.eventEndTime).toLowerCase()#end</span>
                             </span>
                         #end
                         #if("$!item.eventLocation" != "")
-                            <span class="ctl-listing-meta-divider">|</span>
+                            <span class="ctl-listing-meta-divider" aria-hidden="true">|</span>
                             <span class="ctl-listing-meta-item">
-                                <i class="bi bi-geo-alt ctl-listing-meta-icon"></i>
+                                <i class="bi bi-geo-alt ctl-listing-meta-icon" aria-hidden="true"></i><span class="visually-hidden">Location:</span>
                                 <span>$item.eventLocation</span>
                             </span>
                         #end
                     </div>
-                    <div class="ctl-listing-divider ctl-listing-divider-spaced"></div>
+                    <div class="ctl-listing-divider ctl-listing-divider-spaced" aria-hidden="true"></div>
                     <div class="ctl-listing-footer">
                         #if("$!item.shortDescription" != "")
                             <div class="ctl-listing-desc-inline">$item.shortDescription</div>
                         #end
                         <div class="ctl-listing-actions">
                             #if("$!item.registerApplyLink" != "" && "$!item.registerApplyLink" != "http://")
-                                <a href="$item.registerApplyLink" target="_blank" class="btn btn-default btn-sm" aria-label="Register for $item.title (opens in new tab)">Register</a>
+                                <a href="$item.registerApplyLink" target="_blank" rel="noopener noreferrer" class="btn btn-default btn-sm">Register<span class="visually-hidden"> for $item.title (opens in new tab)</span></a>
                             #else
-                                <a href="/centers/ctl/activities/$item.urlMapPattern" class="btn btn-default btn-sm" aria-label="View details for $item.title">Details</a>
+                                <a href="/centers/ctl/activities/$item.urlMapPattern" class="btn btn-default btn-sm">Details<span class="visually-hidden"> for $item.title</span></a>
                             #end
                         </div>
                     </div>
@@ -142,3 +129,4 @@
         <p class="ctl-listing-empty">No upcoming events scheduled at this time.</p>
     #end
 </div>
+</section>
