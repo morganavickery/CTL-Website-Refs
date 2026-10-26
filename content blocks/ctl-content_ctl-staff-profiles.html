@@ -1,19 +1,7 @@
-## CTL Staff profiles — full single-column bio cards for CtlPersonnel where
-## affiliations contains "CTL". Placed on About the CTL > Meet the CTL Staff,
-## and reused as a 2nd content instance on Request Support ("Make an
-## Appointment" section) — the $sectionHeading widget field (Text, falls back
-## to "Meet the CTL Staff") is what differs between the two instances.
-## Compact FDC/grid cards live separately in ctl-content_fdc-member-grid.html.
-##
-## Need to know:
-## - pronouns is a RADIO field -> .selectValue, mapped to display label via
-##   parallel .values/.options arrays. "dont show pronouns" is a real option,
-##   treated as blank.
-## - rank is already a java.lang.Long at the Velocity layer (despite the
-##   "Text ... whole number" editor label) — use $p.rank directly as the sort
-##   key, don't round-trip it through a String.
-## - affiliations is a Checkbox -> .selectedValues.contains(...); values are
-##   capitalized ("CTL"/"FDC"/"Other").
+## ============================================================
+## CTL staff profile cards: one full-width bio card per staff member
+## (anyone with the "CTL" affiliation). Used on About the CTL > Meet the CTL
+## Staff, and again on Request Support under a different section heading.
 ## ============================================================
 
 #set($allPersonnel = $dotcontent.pull("+contentType:CtlPersonnel +languageId:1 +live:true", 500, "score"))
@@ -60,8 +48,8 @@
 <!-- .ctl-btn / .ctl-gh-staff-* classes are defined in the shared stylesheet
      (styles/ctl-widgets.css). -->
 
-<div class="ctl-gh-section">
-    <h2 class="mb-4">$sectionHeading</h2>
+<section class="ctl-gh-section" aria-labelledby="ctlStaffHeading">
+    <h2 class="mb-4" id="ctlStaffHeading">$sectionHeading</h2>
 
     #if($ctlPersonnel.size() == 0)
 
@@ -71,7 +59,7 @@
 
     #else
 
-        <div class="ctl-gh-staff-list">
+        <div class="ctl-gh-staff-list" role="list">
         #foreach($p in $ctlPersonnel)
 
             #set($titleLine = "$!p.jobTitle")
@@ -101,17 +89,17 @@
                 #set($websiteBtnLabel = "Visit My Website")
             #end
 
-            <div class="card ctl-gh-card ctl-gh-staff-item">
+            <div class="card ctl-gh-card ctl-gh-staff-item" role="listitem">
                 #if("$!p.emailCortlandEdu" != "" || "$!p.bookWithMeFullLink" != "" || "$!p.websitePromo" != "")
                     <div class="ctl-gh-staff-actions">
                         #if("$!p.emailCortlandEdu" != "")
-                            <a href="mailto:$!p.emailCortlandEdu" class="text-body small">$!p.emailCortlandEdu</a>
+                            <a href="mailto:$!p.emailCortlandEdu" class="text-body small"><span class="visually-hidden">Email $!p.name: </span>$!p.emailCortlandEdu</a>
                         #end
                         #if("$!p.bookWithMeFullLink" != "")
-                            <a class="ctl-btn" role="button" href="$!p.bookWithMeFullLink" target="_blank" rel="noopener" aria-label="Schedule a meeting with $!p.name (opens in new tab)">Meet with Me</a>
+                            <a class="ctl-btn" href="$!p.bookWithMeFullLink" target="_blank" rel="noopener">Meet with Me<span class="visually-hidden">: schedule a meeting with $!p.name (opens in new tab)</span></a>
                         #end
                         #if("$!p.websitePromo" != "")
-                            <a class="ctl-btn" role="button" href="$!p.websitePromo" target="_blank" rel="noopener" aria-label="$websiteBtnLabel: $!p.name (opens in new tab)">$websiteBtnLabel</a>
+                            <a class="ctl-btn" href="$!p.websitePromo" target="_blank" rel="noopener">$websiteBtnLabel<span class="visually-hidden">: $!p.name (opens in new tab)</span></a>
                         #end
                     </div>
                 #end
@@ -121,7 +109,7 @@
                     #end
 
                     <div class="flex-grow-1">
-                        <h3 class="h5 fw-bold mb-0">$!p.name#if($pronounsDisplay != "") <span class="fw-normal small text-muted">($pronounsDisplay)</span>#end</h3>
+                        <h3 class="h5 fw-bold mb-0">$!p.name#if($pronounsDisplay != "") <span class="fw-normal small text-muted">(<span class="visually-hidden">pronouns: </span>$pronounsDisplay)</span>#end</h3>
 
                         #if($titleLine != "")
                             <p class="fst-italic text-muted small mb-2">$titleLine</p>
@@ -163,4 +151,4 @@
         </div>
 
     #end
-</div>
+</section>

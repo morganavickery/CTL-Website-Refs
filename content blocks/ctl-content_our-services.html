@@ -1,38 +1,11 @@
-## Request Support > Our Services — CtlService cards.
-## .ctl-gh-svc-grid--2col (CSS Grid, 2 wide on desktop, 1 on mobile; not
-## Bootstrap row-cols — lets an expanded tile span the full row while others
-## keep normal width). Each tile: thumbnail,
-## full description, optional "Learn More" toggle revealing longDescription
-## (spans the tile to full width when expanded via .is-expanded), then a
-## "Next Steps" section pinned to the tile bottom (mt-auto) holding whatever
-## applies — the access button (serviceAccessLink/serviceButtonLabel),
-## freeform note (nextSteps), or both.
-## isCurrentlyAvailable gates the whole Next Steps section — an unavailable
-## service still shows its description, just no Next Steps content.
-## serviceAccessLink can point either to an external tool (e.g. a scheduling
-## page or form) or to another page on this site (e.g. a service's own
-## standalone detail page, like Request a GIFT at
-## /centers/ctl/pages/request-a-gift) — a link starting with "/" is treated
-## as internal and rendered as a normal same-tab link; anything else opens
-## in a new tab. A service with its own detail page should have its
-## longDescription field left empty so the inline "Learn More" expand
-## doesn't duplicate/compete with that page — the Next Steps button becomes
-## its only "learn more" affordance.
-## nextSteps is freeform Textarea text (no rich-text link tool available to
-## the content editor), so any typed email address is auto-linked as
-## mailto: via regex, same pattern as CtlActivity's primaryContact on
-## ctl-content_activity-detail.html.
-## No .ctl-hover-lift/.stretched-link — a service tile has no single
-## consistent link target, so the whole tile isn't clickable.
-## The "Make an Appointment" section on this page is a separate content
-## instance of ctl-content_ctl-staff-profiles.html, not part of this file.
+## Request Support > Our Services: one card per CTL service, with a
+## description, an optional "Learn More" expander, and a "Next Steps"
+## section (button and/or note) when the service is currently available.
 
 #set($allServices = $dotcontent.pull("+contentType:CtlService +languageId:1 +live:true", 500, "score"))
 
-## Order: $pinnedNames first (in listed order, matched case-insensitively on
-## serviceName), then everything else A-Z by serviceName. Sorted here since
-## pull() sort-by-field returns empty on this instance. Fixed [0..99] ranges
-## with bounds guards cap the alphabetical sort at 100 services.
+## Order: services named in $pinnedNames first (in that order), then the
+## rest alphabetically.
 #set($pinnedNames = ["design lab drop-in hours", "one-on-one consultations"])
 #set($pinned = [])
 #foreach($pn in $pinnedNames)
@@ -79,15 +52,15 @@
 <!-- .ctl-btn / .ctl-gh-svc-* classes are defined in the shared stylesheet
      (styles/ctl-widgets.css). -->
 
-<div class="ctl-gh-section">
-    <h2 class="mb-4">Our Services</h2>
+<section class="ctl-gh-section" aria-labelledby="ctlGhSvcHeading">
+    <h2 class="mb-4" id="ctlGhSvcHeading">Our Services</h2>
 
     #if($allServices.size() == 0)
         <div class="ctl-empty-state">
             <p>Service information is coming soon &mdash; check back shortly.</p>
         </div>
     #else
-        <div class="ctl-gh-svc-grid ctl-gh-svc-grid--2col" id="ctlGhSvcList">
+        <div class="ctl-gh-svc-grid ctl-gh-svc-grid--2col" id="ctlGhSvcList" role="list">
             #set($svcIndex = 0)
             #foreach($s in $sortedServices)
                 #set($svcIndex = $svcIndex + 1)
@@ -121,7 +94,7 @@
                 #end
                 #set($longDescId = "ctlGhSvcLongDesc$svcIndex")
 
-                <div class="ctl-gh-svc-tile">
+                <div class="ctl-gh-svc-tile" role="listitem">
                     <div class="card h-100 ctl-gh-svc-card">
                         #if("$!s.thumbnailImage.fileName" != "")
                             <img src="$s.thumbnailImage.path$s.thumbnailImage.fileName" alt="" class="card-img-top ctl-gh-svc-thumb" />
@@ -135,7 +108,7 @@
 
                             #if($hasLongDesc)
                                 <button type="button" class="ctl-gh-svc-toggle" aria-expanded="false" aria-controls="$longDescId">
-                                    <span class="ctl-gh-svc-toggle-label">Learn More</span>
+                                    <span class="ctl-gh-svc-toggle-label">Learn More</span><span class="visually-hidden"> about $!s.serviceName</span>
                                     <span class="ctl-gh-svc-toggle-icon" aria-hidden="true">&#9662;</span>
                                 </button>
                                 <div class="ctl-gh-svc-long-desc" id="$longDescId" hidden>
@@ -152,9 +125,9 @@
                                     #end
                                     #if($hasBtn)
                                         #if($isInternalLink)
-                                            <a href="$!s.serviceAccessLink" class="ctl-btn ctl-gh-svc-btn" role="button" aria-label="$btnLabel: $!s.serviceName">$btnLabel</a>
+                                            <a href="$!s.serviceAccessLink" class="ctl-btn ctl-gh-svc-btn">$btnLabel<span class="visually-hidden">: $!s.serviceName</span></a>
                                         #else
-                                            <a href="$!s.serviceAccessLink" class="ctl-btn ctl-gh-svc-btn" role="button" target="_blank" rel="noopener" aria-label="$btnLabel: $!s.serviceName (opens in new tab)">$btnLabel</a>
+                                            <a href="$!s.serviceAccessLink" class="ctl-btn ctl-gh-svc-btn" target="_blank" rel="noopener">$btnLabel<span class="visually-hidden">: $!s.serviceName (opens in new tab)</span></a>
                                         #end
                                     #end
                                 </div>
@@ -165,7 +138,7 @@
             #end
         </div>
     #end
-</div>
+</section>
 
 <script>
 (function () {

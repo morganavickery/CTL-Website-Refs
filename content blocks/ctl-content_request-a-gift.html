@@ -1,50 +1,9 @@
-<!-- Request a GIFT (Group Instructional Feedback Technique) service detail
-     page, at /centers/ctl/pages/request-a-gift. Standalone page, not in main
-     nav — reached only via the Request Support "Our Services" tile's
-     serviceAccessLink field (ctl-content_our-services.html, CtlService
-     record) pointing at this URL. Static content block, no
-     $dotcontent.pull(). .ctl-btn is the shared CTA button class
-     (styles/ctl-widgets.css); .ctl-gift-step* below is scoped to this block
-     only. -->
-<style>
-  .ctl-gift-steps {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 1.25rem;
-  }
-  .ctl-gift-step {
-    display: flex;
-    align-items: flex-start;
-    gap: 1rem;
-  }
-  .ctl-gift-step-num {
-    flex-shrink: 0;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 50%;
-    background: var(--ctl-maroon);
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-  }
-  .ctl-gift-step-body {
-    padding-top: 0.15rem;
-  }
-  .ctl-gift-step-body h4 {
-    margin: 0 0 0.35rem;
-  }
-  .ctl-gift-step-body p,
-  .ctl-gift-step-body ul {
-    margin: 0 0 0.5rem;
-  }
-  .ctl-gift-step-body > :last-child {
-    margin-bottom: 0;
-  }
-</style>
+<!-- Request a GIFT (Group Instructional Feedback Technique) service page,
+     at /centers/ctl/pages/request-a-gift. Not in main nav — reached from the
+     Request a GIFT tile on the Request Support page. Static content, no data
+     pull. Styling for the numbered steps (.ctl-gift-step*) and the button
+     (.ctl-btn) lives in styles/ctl-widgets.css; <style> tags added here get
+     stripped by the dotCMS editor. -->
 
 <h2 class="lead">Group Instructional Feedback Technique</h2>
 
@@ -57,7 +16,7 @@
   feedback.
 </p>
 
-<a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=tBmbbEfIKkSknG2df9riMOApkogfhY1GtuAtTZXOdzdUMUtSRlkwMUxTUEJEWTlRTzJEWUpGNFpCWi4u" class="ctl-btn mb-4" role="button" target="_blank" rel="noopener" aria-label="Request a GIFT (opens in new tab)">Request a GIFT</a>
+<a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=tBmbbEfIKkSknG2df9riMOApkogfhY1GtuAtTZXOdzdUMUtSRlkwMUxTUEJEWTlRTzJEWUpGNFpCWi4u" class="ctl-btn mb-4" target="_blank" rel="noopener">Request a GIFT<span class="visually-hidden"> (opens in new tab)</span></a>
 
 <h3>Is a GIFT right for you?</h3>
 <p>GIFTs can help faculty who are&hellip;</p>
@@ -109,4 +68,4 @@
 <p>After the GIFT is complete, the moderator writes a report sharing the student feedback and shares that report with the instructor.</p>
 <p>All GIFT reports are completely confidential. Instructors can choose to keep the report confidential or share it as part of their annual review materials as a means of demonstrating successful teaching. Instructors are encouraged to discuss the feedback with their students.</p>
 
-<a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=tBmbbEfIKkSknG2df9riMOApkogfhY1GtuAtTZXOdzdUMUtSRlkwMUxTUEJEWTlRTzJEWUpGNFpCWi4u" class="ctl-btn mt-3" role="button" target="_blank" rel="noopener" aria-label="Request a GIFT (opens in new tab)">Request a GIFT</a>
+<a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=tBmbbEfIKkSknG2df9riMOApkogfhY1GtuAtTZXOdzdUMUtSRlkwMUxTUEJEWTlRTzJEWUpGNFpCWi4u" class="ctl-btn mt-3" target="_blank" rel="noopener">Request a GIFT<span class="visually-hidden"> (opens in new tab)</span></a>
