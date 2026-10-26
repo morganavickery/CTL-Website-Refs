@@ -1,19 +1,7 @@
-## Opportunities > Grants & Funding — CtlActivity opportunities tagged
-## "Grant", "Fellowship", "Teaching Grant", or "Research Grant".
-## Pulls all isOpportunity records, keeps only those carrying at least one
-## of those four categories, then splits into an active list (cards) and a
-## collapsible "Missed Connections" section — an item lands there if its
-## signupDeadline has passed OR signupCapacityReached is manually checked
-## (same isClosedByOverride/isClosedByDate pattern as
-## ctl-content_activity-detail.html). Same card/collapse treatment as
-## ctl-content_awards_opportunities.html and
-## ctl-content_programs-communities_opportunities.html — those three content blocks
-## differ only in their category filter and copy. An item with multiple
-## categories (e.g. both "Grant" and "Award") can legitimately appear on
-## more than one of the three tag pages.
-## Whole tile links to the shared activity-detail page (.stretched-link on
-## the title); the Apply button still works independently on top of it
-## (z-index rule in the shared stylesheet).
+## Opportunities > Grants & Funding: lists opportunities tagged Grant,
+## Fellowship, Teaching Grant, or Research Grant as cards. Items whose
+## signup deadline has passed (or that are marked as full) move into a
+## collapsible "Missed Connections" section at the bottom.
 
 #set($now = $date.getDate())
 #set($nowMs = $now.getTime())
@@ -77,12 +65,8 @@
     #end
 #end
 
-## Sort expired list by deadline descending (most recently closed first).
-## Guarded on both sides same as the active-list sort above — a manually
-## closed item (signupCapacityReached, no deadline) has a blank
-## signupDeadline, and calling .getTime() on that blanks the render with no
-## error (see CLAUDE.md's Velocity gotchas), so unlike the active list this
-## can't reuse an unguarded comparison.
+## Sort closed list by deadline, most recently closed first.
+## Items closed manually may have no deadline, so both sides are guarded.
 #set($sortedExpired = $expiredList)
 #foreach($i in [0..99])
     #if($i < $sortedExpired.size())
@@ -108,14 +92,14 @@
     </div>
 #end
 
-<h2 class="section-title">Grants &amp; Funding</h2>
-<div class="opp-listing-group ctl-listing-indent">
+<h2 id="ctlGrantsHeading" class="section-title">Grants &amp; Funding</h2>
+<div class="opp-listing-group ctl-listing-indent"#if($sortedActive.size() > 0) role="list" aria-labelledby="ctlGrantsHeading"#end>
     #if($sortedActive.size() > 0)
         #foreach($opp in $sortedActive)
-            <div class="ctl-listing-card ctl-hover-lift">
+            <div class="ctl-listing-card ctl-hover-lift" role="listitem">
                 #if("$!opp.thumbnail.fileName" != "")
                     <div class="ctl-listing-thumb-wrap">
-                        <img src="$opp.thumbnail.path$opp.thumbnail.fileName" alt="$opp.title" class="ctl-listing-thumb" />
+                        <img src="$opp.thumbnail.path$opp.thumbnail.fileName" alt="" class="ctl-listing-thumb" />
                     </div>
                 #end
                 <div class="ctl-listing-body">
@@ -137,18 +121,18 @@
                     <div class="ctl-listing-meta-row">
                         #if("$!opp.signupDeadline" != "")
                             <span class="ctl-listing-meta-item">
-                                <i class="bi bi-calendar-x ctl-listing-meta-icon"></i>
-                                <span><strong>Deadline:</strong> $date.format('MMMM d, yyyy', $opp.signupDeadline)</span>
+                                <i class="bi bi-calendar-x ctl-listing-meta-icon" aria-hidden="true"></i>
+                                <span><strong>Deadline:</strong> <time datetime="$date.format('yyyy-MM-dd', $opp.signupDeadline)">$date.format('MMMM d, yyyy', $opp.signupDeadline)</time></span>
                             </span>
                         #end
 
                         #if("$!opp.oppAmountPaid" != "")
                             #if("$!opp.signupDeadline" != "")
-                                <span class="ctl-listing-meta-divider">|</span>
+                                <span class="ctl-listing-meta-divider" aria-hidden="true">|</span>
                             #end
                             #set($amtVal = "$!opp.oppAmountPaid")
                             <span class="ctl-listing-meta-item">
-                                <i class="bi bi-cash-stack ctl-listing-meta-icon"></i>
+                                <i class="bi bi-cash-stack ctl-listing-meta-icon" aria-hidden="true"></i>
                                 <span><strong>Amount:</strong> #if($amtVal.matches('^\$?[0-9][0-9,]*(\.[0-9]+)?$') && !$amtVal.startsWith("$"))$#end$amtVal</span>
                             </span>
                         #end
@@ -160,9 +144,9 @@
                         #end
                         <div class="ctl-listing-actions">
                             #if("$!opp.registerApplyLink" != "" && "$!opp.registerApplyLink" != "http://")
-                                <a href="$opp.registerApplyLink" target="_blank" class="btn btn-default btn-sm" aria-label="Apply for $opp.title (opens in new tab)">Apply</a>
+                                <a href="$opp.registerApplyLink" target="_blank" rel="noopener noreferrer" class="btn btn-default btn-sm">Apply<span class="visually-hidden"> for $opp.title (opens in new tab)</span></a>
                             #else
-                                <a href="/centers/ctl/activities/$opp.urlMapPattern" class="btn btn-default btn-sm" aria-label="View details for $opp.title">View Details</a>
+                                <a href="/centers/ctl/activities/$opp.urlMapPattern" class="btn btn-default btn-sm">View Details<span class="visually-hidden"> for $opp.title</span></a>
                             #end
                         </div>
                     </div>
@@ -175,18 +159,19 @@
 </div>
 
 <div class="ctl-mt-56">
+    ## The <button> inside the h2 is the keyboard/screen-reader control; JS keeps aria-expanded in sync.
     <div id="ctlGrantsMissedToggle" class="ctl-collapse-toggle">
-        <h2 class="section-title">Missed Connections</h2>
+        <h2 class="section-title"><button type="button" id="ctlGrantsMissedBtn" aria-expanded="false" aria-controls="ctlGrantsMissedList" aria-describedby="ctlGrantsMissedDesc" style="background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;text-align:inherit;">Missed Connections</button></h2>
         <span id="ctlGrantsMissedArrow" aria-hidden="true" class="ctl-collapse-arrow">&#9660;</span>
     </div>
-    <p class="ctl-collapse-subtext">Grant and funding calls that are no longer accepting applications.</p>
+    <p id="ctlGrantsMissedDesc" class="ctl-collapse-subtext">Grant and funding calls that are no longer accepting applications.</p>
 
-    <div id="ctlGrantsMissedList" class="ctl-missed-opps-grid ctl-listing-indent is-collapsed">
+    <div id="ctlGrantsMissedList" class="ctl-missed-opps-grid ctl-listing-indent is-collapsed"#if($sortedExpired.size() > 0) role="list" aria-label="Missed Connections"#end>
         #if($sortedExpired.size() > 0)
             #foreach($opp in $sortedExpired)
-                <div class="ctl-listing-card-compact ctl-listing-card-muted ctl-hover-lift">
+                <div class="ctl-listing-card-compact ctl-listing-card-muted ctl-hover-lift" role="listitem">
                     #if("$!opp.thumbnail.fileName" != "")
-                        <img src="$opp.thumbnail.path$opp.thumbnail.fileName" alt="$opp.title" class="ctl-listing-compact-thumb" />
+                        <img src="$opp.thumbnail.path$opp.thumbnail.fileName" alt="" class="ctl-listing-compact-thumb" />
                     #end
                     <div class="ctl-listing-head">
                         #if($opp.categories && $opp.categories.size() > 0)
@@ -212,7 +197,7 @@
                         <div class="ctl-missed-opp-desc ctl-listing-desc-block ctl-listing-desc-muted">$opp.shortDescription</div>
                     #end
                     <div>
-                        <a href="/centers/ctl/activities/$opp.urlMapPattern" class="btn btn-default btn-sm" aria-label="View details for $opp.title">View Details</a>
+                        <a href="/centers/ctl/activities/$opp.urlMapPattern" class="btn btn-default btn-sm">View Details<span class="visually-hidden"> for $opp.title</span></a>
                     </div>
                 </div>
             #end
@@ -227,10 +212,12 @@
     var toggle = document.getElementById('ctlGrantsMissedToggle');
     var list = document.getElementById('ctlGrantsMissedList');
     var arrow = document.getElementById('ctlGrantsMissedArrow');
-    if (!toggle || !list || !arrow) { return; }
+    var btn = document.getElementById('ctlGrantsMissedBtn');
+    if (!toggle || !list || !arrow || !btn) { return; }
     toggle.addEventListener('click', function () {
         var collapsed = list.classList.toggle('is-collapsed');
         arrow.innerHTML = collapsed ? '&#9660;' : '&#9650;';
+        btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
     });
 })();
 </script>
