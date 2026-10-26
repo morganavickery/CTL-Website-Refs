@@ -1,34 +1,10 @@
-## Opportunities > Past Recipients — actual award/grant/fellowship WINNERS.
-##
-## Backed by CtlPersonnel, not a dedicated content type: a recipient entry
-## is any CtlPersonnel record's `honorRecieved` (Relationship -> CtlActivity)
-## whose activity carries an "Award", "Grant", "Fellowship", "Teaching
-## Grant", or "Research Grant" category — i.e. an honor that would appear on
-## the Awards or Grants & Funding pages. Honors tagged only with a
-## Programs & Communities-type category (Book Club, Workshop, etc.) don't
-## qualify as a "past recipient" entry.
-##
-## `honorRecieved` can hold multiple honors per person — this renders ONE
-## ROW PER QUALIFYING HONOR, not one row per person, so a person with
-## multiple awards is intentionally listed multiple times (once per honor).
-## Built as parallel arrays (recipPersonList / recipHonorList, same index =
-## same row) since this Velocity engine has no map literals to pair a
-## person with a specific honor otherwise.
-##
-## CtlPersonnel has no per-honor date/granting-body field — the `affiliation`
-## and `yearAwarded` fields were removed from the schema. Year and the
-## "tag" badge are derived from the honor (CtlActivity) itself instead:
-## year is parsed from a trailing "(YYYY)" in the honor's `title` (that
-## suffix is a required naming convention for any CtlActivity meant to be
-## linked as a past-recipient honor — see CLAUDE.md), and the tag is
-## whichever qualifying category matched first (e.g. "Award", "Grant").
-##
-## Sorted descending by that parsed year via bubble sort with a
-## fixed-bound range ([0..99] + #if guards) — see CLAUDE.md's Velocity
-## range-operator gotcha. Year strings are compared with .compareTo()
-## (not `<`/`>`, which never evaluates true String-vs-String in this
-## engine) since they're fixed 4-digit strings, so lexicographic order
-## matches numeric order. Sorts all three parallel arrays in lockstep.
+## Opportunities > Past Recipients: faculty and staff who have received a
+## CTL award, grant, or fellowship, grouped by year, newest first. Built from
+## the honors linked on each person's CtlPersonnel record; a person appears
+## once per honor. The year comes from the "(YYYY)" or "(Semester YYYY)" at
+## the end of the honor's title, and is dropped from the award name shown on
+## the card. Each card shows the person's headshot (or their initials when
+## there is none) and a website button when their websitePromo is filled in.
 
 #set($allPersonnel = $dotcontent.pull("+contentType:CtlPersonnel +languageId:1 +live:true +deleted:false", 500, "score"))
 
@@ -36,6 +12,7 @@
 #set($recipHonorList = [])
 #set($recipYearList = [])
 #set($recipTagList = [])
+#set($recipTitleList = [])
 #foreach($p in $allPersonnel)
     #if($p.honorRecieved && $p.honorRecieved.size() > 0)
         #foreach($honor in $p.honorRecieved)
@@ -55,19 +32,27 @@
             #if($qualifies)
                 #set($year = "0000")
                 #set($t = "$!honor.title")
+                #set($displayTitle = $t)
                 #set($openIdx = $t.lastIndexOf("("))
                 #set($closeIdx = $t.lastIndexOf(")"))
                 #if($openIdx >= 0 && $closeIdx > $openIdx)
                     #set($openPlus = $openIdx.intValue() + 1)
                     #set($candidate = $t.substring($openPlus, $closeIdx))
+                    #set($candLen = $candidate.length())
+                    #if($candLen > 4)
+                        #set($yrStart = $candLen.intValue() - 4)
+                        #set($candidate = $candidate.substring($yrStart))
+                    #end
                     #if($candidate.matches('^[0-9]{4}$'))
                         #set($year = $candidate)
+                        #set($displayTitle = $t.substring(0, $openIdx).trim())
                     #end
                 #end
                 #set($dummy = $recipPersonList.add($p))
                 #set($dummy = $recipHonorList.add($honor))
                 #set($dummy = $recipYearList.add($year))
                 #set($dummy = $recipTagList.add($tag))
+                #set($dummy = $recipTitleList.add($displayTitle))
             #end
         #end
     #end
@@ -95,6 +80,10 @@
                     #set($dummy = $recipYearList.set($k, $aYear))
                     #set($dummy = $recipTagList.set($j, $bTag))
                     #set($dummy = $recipTagList.set($k, $aTag))
+                    #set($aTitle = $recipTitleList.get($j))
+                    #set($bTitle = $recipTitleList.get($k))
+                    #set($dummy = $recipTitleList.set($j, $bTitle))
+                    #set($dummy = $recipTitleList.set($k, $aTitle))
                 #end
             #end
         #end
@@ -111,46 +100,79 @@
 #end
 
 <div class="ctl-mt-56">
-    <h2 class="section-title mb-2">Past Recipients</h2>
+    <h2 id="ctlPastRecipHeading" class="section-title mb-2">Past Recipients</h2>
     <p class="ctl-section-subtext">Faculty and staff who've received CTL grants, fellowships, and awards.</p>
 
     #if($recipPersonList.size() == 0)
         <p class="ctl-listing-empty ctl-listing-empty-pad">No past recipients on record yet.</p>
     #else
-        <div class="ctl-past-recipients-grid">
-            #foreach($i in [0..999])
-                #if($i < $recipPersonList.size())
-                    #set($rec = $recipPersonList.get($i))
-                    #set($honor = $recipHonorList.get($i))
-                    #set($year = $recipYearList.get($i))
-                    #set($tag = $recipTagList.get($i))
-                    <div class="ctl-listing-card">
-                        #if("$!rec.headshotPhoto.fileName" != "")
-                            <img src="$rec.headshotPhoto.path$rec.headshotPhoto.fileName" alt="" class="ctl-recipient-photo" />
-                        #end
-                        <div class="ctl-listing-body">
-                            #if($tag != "")
-                                <div class="ctl-recipient-tags-row">
-                                    <span class="ctl-tag">$tag</span>
-                                </div>
-                            #end
-                            <h3 class="ctl-recipient-name">$!rec.name</h3>
-                            #if($year != "0000" || "$!rec.department" != "")
-                                <p class="ctl-recipient-meta">
-                                    #if($year != "0000")$year#end
-                                    #if($year != "0000" && "$!rec.department" != "") &middot; #end
-                                    #if("$!rec.department" != "")$rec.department#end
-                                </p>
-                            #end
-                            #if("$!honor.title" != "")
-                                <p class="ctl-recipient-summary">
-                                    <a href="/centers/ctl/activities/$!honor.urlMapPattern">$!honor.title</a>
-                                </p>
-                            #end
-                        </div>
-                    </div>
+        #set($prevYear = "")
+        #foreach($i in [0..999])
+            #if($i < $recipPersonList.size())
+                #set($rec = $recipPersonList.get($i))
+                #set($honor = $recipHonorList.get($i))
+                #set($year = $recipYearList.get($i))
+                #set($tag = $recipTagList.get($i))
+                #set($displayTitle = $recipTitleList.get($i))
+                #if($year != $prevYear)
+                    #if($prevYear != "")
+            </div>
+        </section>
+                    #end
+        <section class="ctl-recip-year" aria-labelledby="ctlRecipYear$year">
+            <h3 id="ctlRecipYear$year" class="ctl-recip-year-heading">#if($year != "0000")$year#else Year not listed#end</h3>
+            <div class="ctl-past-recipients-grid" role="list">
+                    #set($prevYear = $year)
                 #end
+                ## Initials fallback: first letter of the first and last words of the name.
+                #set($nm = "$!rec.name.trim()")
+                #set($initials = "")
+                #if($nm != "")
+                    #set($initials = $nm.substring(0, 1))
+                    #set($sp = $nm.lastIndexOf(" "))
+                    #if($sp > 0)
+                        #set($spPlus = $sp.intValue() + 1)
+                        #set($lastWord = $nm.substring($spPlus))
+                        #if($lastWord != "")
+                            #set($lastInitial = $lastWord.substring(0, 1))
+                            #set($initials = "$initials$lastInitial")
+                        #end
+                    #end
+                #end
+                #set($websiteBtnLabel = "$!rec.buttonLabel")
+                #if($websiteBtnLabel == "")
+                    #set($websiteBtnLabel = "Visit My Website")
+                #end
+                <div class="ctl-recipient-card" role="listitem">
+                    <div class="ctl-recipient-avatar">
+                        #if("$!rec.headshotPhoto.fileName" != "")
+                            <img src="$rec.headshotPhoto.path$rec.headshotPhoto.fileName" alt="" class="ctl-recipient-photo" loading="lazy" />
+                        #else
+                            <span class="ctl-recipient-initials" aria-hidden="true">$initials</span>
+                        #end
+                    </div>
+                    <h4 class="ctl-recipient-name">$!rec.name</h4>
+                    #if("$!rec.department" != "")
+                        <p class="ctl-recipient-meta">$rec.department</p>
+                    #end
+                    #if($tag != "")
+                        <div class="ctl-recipient-tags-row">
+                            <span class="ctl-tag">$tag</span>
+                        </div>
+                    #end
+                    #if("$!honor.title" != "")
+                        <p class="ctl-recipient-summary">
+                            <i class="bi bi-award" aria-hidden="true"></i>
+                            <span class="visually-hidden">Honor: </span><a href="/centers/ctl/activities/$!honor.urlMapPattern">$displayTitle</a>
+                        </p>
+                    #end
+                    #if("$!rec.websitePromo" != "")
+                        <a class="ctl-btn ctl-recipient-link" href="$!rec.websitePromo" target="_blank" rel="noopener">$websiteBtnLabel<span class="visually-hidden">: $!rec.name (opens in new tab)</span></a>
+                    #end
+                </div>
             #end
-        </div>
+        #end
+            </div>
+        </section>
     #end
 </div>
