@@ -1,0 +1,168 @@
+<!-- SoTL references list. Static markup, not a $dotcontent.pull() loop.
+     Styled by the .ctl-ref-* classes in styles/ctl-widgets.css.
+
+     Each <li class="ctl-ref-item"> is one source:
+       - Thumbnail: an infographic/figure from the source. Web sources
+         hotlink the image straight from the source site (img src = a
+         smaller size, link href = full size or the source's PDF version).
+         Journal articles have no image URL (figures live inside the PDF), so
+         those use a screenshot uploaded to /centers/ctl/images/sotl/ in
+         dotCMS. Teaching & Learning Inquiry articles instead share the
+         journal's JSTOR cover image (.ctl-ref-thumb--cover, shown uncropped);
+         a cover isn't a figure, so it has empty alt text, links to the article
+         itself, and is hidden from keyboard/screen readers (tabindex="-1",
+         aria-hidden) since the button already provides that link. The thumbnail opens the full-size version in a new tab, since
+         infographics aren't readable at thumbnail size. Replace the alt text
+         with a real description of the figure.
+         If an image fails to load (not uploaded yet, or the source site
+         moved/removed it), the img's onerror removes its thumbnail link and
+         the citation spans the full card width.
+       - Citation: APA 7 with a hanging indent. Journal name and volume are
+         italicized (web pages: the page title is italicized instead); the
+         DOI/URL stays as plain text so it can be copied.
+       - Button: links to the source (its DOI or URL).
+     Entries are alphabetical by first author's last name (APA order). To add a
+     source, copy one <li> block, update all four places the source appears
+     (image src/alt, thumbnail aria-label, citation, button href/aria-label).
+     The button's aria-label starts with its visible text ("Read the
+     Article: ...") so voice-control users can activate it by what they see.
+     A thumbnail link to a PDF says "(PDF, opens in new tab)".
+     A source with no figure: delete its <a class="ctl-ref-thumb-link"> block;
+     the citation then spans the full card width. -->
+
+<section class="ctl-ref-section" aria-labelledby="ctl-sotl-refs-heading">
+    <h2 id="ctl-sotl-refs-heading">References</h2>
+    <ul class="ctl-ref-list">
+
+        <li class="ctl-ref-item">
+            <a class="ctl-ref-thumb-link" href="https://doi.org/10.2979/teachlearninqu.1.1.121" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                <img class="ctl-ref-thumb ctl-ref-thumb--cover" src="https://www.jstor.org/cover-image/272ff254-5597-3267-8f18-629d7238f44d" alt="" loading="lazy" onerror="this.closest('.ctl-ref-thumb-link').remove()">
+            </a>
+            <div class="ctl-ref-body">
+                <p class="ctl-ref-citation">Felten, P. (2013). Principles of good practice in SoTL. <em>Teaching &amp; Learning Inquiry: The ISSOTL Journal, 1</em>(1), 121&ndash;125. https://doi.org/10.2979/teachlearninqu.1.1.121</p>
+                <a href="https://doi.org/10.2979/teachlearninqu.1.1.121" class="ctl-btn" target="_blank" rel="noopener" aria-label="Read the Article: Felten (2013), Principles of good practice in SoTL (opens in new tab)">Read the Article</a>
+            </div>
+        </li>
+
+        <li class="ctl-ref-item">
+            <a class="ctl-ref-thumb-link" href="https://doi.org/10.2979/teachlearninqu.1.1.81" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                <img class="ctl-ref-thumb ctl-ref-thumb--cover" src="https://www.jstor.org/cover-image/272ff254-5597-3267-8f18-629d7238f44d" alt="" loading="lazy" onerror="this.closest('.ctl-ref-thumb-link').remove()">
+            </a>
+            <div class="ctl-ref-body">
+                <p class="ctl-ref-citation">Gayle, B. M., Randall, N., Langley, L., &amp; Preiss, R. (2013). Faculty learning processes: A model for moving from scholarly teaching to the scholarship of teaching and learning. <em>Teaching &amp; Learning Inquiry: The ISSOTL Journal, 1</em>(1), 81&ndash;93. https://doi.org/10.2979/teachlearninqu.1.1.81</p>
+                <a href="https://doi.org/10.2979/teachlearninqu.1.1.81" class="ctl-btn" target="_blank" rel="noopener" aria-label="Read the Article: Gayle et al. (2013), Faculty learning processes (opens in new tab)">Read the Article</a>
+            </div>
+        </li>
+
+        <li class="ctl-ref-item">
+            <a class="ctl-ref-thumb-link" href="/centers/ctl/images/sotl/kern-2015.png" target="_blank" rel="noopener" aria-label="View full-size figure from Kern et al. (2015) (opens in new tab)">
+                <img class="ctl-ref-thumb" src="/centers/ctl/images/sotl/kern-2015.png" alt="[Describe the figure from Kern et al. (2015)]" loading="lazy" onerror="this.closest('.ctl-ref-thumb-link').remove()">
+            </a>
+            <div class="ctl-ref-body">
+                <p class="ctl-ref-citation">Kern, B., Mettetal, G., Dixson, M., &amp; Morgan, R. K. (2015). The role of SoTL in the academy: Upon the 25th anniversary of Boyer&rsquo;s <em>Scholarship Reconsidered</em>. <em>Journal of the Scholarship of Teaching and Learning, 15</em>(3), 1&ndash;14. https://doi.org/10.14434/josotl.v15i3.13623</p>
+                <a href="https://doi.org/10.14434/josotl.v15i3.13623" class="ctl-btn" target="_blank" rel="noopener" aria-label="Read the Article: Kern et al. (2015), The role of SoTL in the academy (opens in new tab)">Read the Article</a>
+            </div>
+        </li>
+
+        <li class="ctl-ref-item">
+            <a class="ctl-ref-thumb-link" href="https://www.educatorstechnology.com/wp-content/uploads/2025/11/Quantitative-research-simply-exlained.pdf" target="_blank" rel="noopener" aria-label="View full-size figure from Kharbach (2023a) (PDF, opens in new tab)">
+                <img class="ctl-ref-thumb" src="https://www.selectedreads.com/wp-content/uploads/2023/05/Quantitative-research-simply-exlained-1-768x1024.png" alt="[Describe the figure from Kharbach (2023a)]" loading="lazy" onerror="this.closest('.ctl-ref-thumb-link').remove()">
+            </a>
+            <div class="ctl-ref-body">
+                <p class="ctl-ref-citation">Kharbach, M. (2023a, May 9). <em>What is quantitative research according to authors?</em> Selected Reads. https://www.selectedreads.com/what-is-quantitative-research-according-to-authors/</p>
+                <a href="https://www.selectedreads.com/what-is-quantitative-research-according-to-authors/" class="ctl-btn" target="_blank" rel="noopener" aria-label="Read the Article: Kharbach (2023a), What is quantitative research according to authors? (opens in new tab)">Read the Article</a>
+            </div>
+        </li>
+
+        <li class="ctl-ref-item">
+            <a class="ctl-ref-thumb-link" href="https://www.educatorstechnology.com/wp-content/uploads/2025/05/Mixed-Methods-Research.pdf" target="_blank" rel="noopener" aria-label="View full-size figure from Kharbach (2023b) (PDF, opens in new tab)">
+                <img class="ctl-ref-thumb" src="https://www.selectedreads.com/wp-content/uploads/2023/06/mixed-methods-research-978x1024.png" alt="[Describe the figure from Kharbach (2023b)]" loading="lazy" onerror="this.closest('.ctl-ref-thumb-link').remove()">
+            </a>
+            <div class="ctl-ref-body">
+                <p class="ctl-ref-citation">Kharbach, M. (2023b, June 25). <em>Mixed methods research definition and examples</em>. Selected Reads. https://www.selectedreads.com/mixed-methods-definition-and-examples/</p>
+                <a href="https://www.selectedreads.com/mixed-methods-definition-and-examples/" class="ctl-btn" target="_blank" rel="noopener" aria-label="Read the Article: Kharbach (2023b), Mixed methods research definition and examples (opens in new tab)">Read the Article</a>
+            </div>
+        </li>
+
+        <li class="ctl-ref-item">
+            <a class="ctl-ref-thumb-link" href="https://www.educatorstechnology.com/wp-content/uploads/2025/05/Qualitative-Research-Simply-Explained.pdf" target="_blank" rel="noopener" aria-label="View full-size figure from Kharbach (2025) (PDF, opens in new tab)">
+                <img class="ctl-ref-thumb" src="https://www.educatorstechnology.com/wp-content/uploads/2025/05/Qualitative-Research-Simply-Explained-1-821x1024.png" alt="[Describe the figure from Kharbach (2025)]" loading="lazy" onerror="this.closest('.ctl-ref-thumb-link').remove()">
+            </a>
+            <div class="ctl-ref-body">
+                <p class="ctl-ref-citation">Kharbach, M. (2025, May 25). <em>Qualitative research simply explained</em>. Educators Technology. https://www.educatorstechnology.com/2025/05/qualitative-research.html</p>
+                <a href="https://www.educatorstechnology.com/2025/05/qualitative-research.html" class="ctl-btn" target="_blank" rel="noopener" aria-label="Read the Article: Kharbach (2025), Qualitative research simply explained (opens in new tab)">Read the Article</a>
+            </div>
+        </li>
+
+        <li class="ctl-ref-item">
+            <a class="ctl-ref-thumb-link" href="https://doi.org/10.2979/teachlearninqu.1.1.5" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                <img class="ctl-ref-thumb ctl-ref-thumb--cover" src="https://www.jstor.org/cover-image/272ff254-5597-3267-8f18-629d7238f44d" alt="" loading="lazy" onerror="this.closest('.ctl-ref-thumb-link').remove()">
+            </a>
+            <div class="ctl-ref-body">
+                <p class="ctl-ref-citation">Kreber, C. (2013). The transformative potential of the scholarship of teaching. <em>Teaching &amp; Learning Inquiry: The ISSOTL Journal, 1</em>(1), 5&ndash;18. https://doi.org/10.2979/teachlearninqu.1.1.5</p>
+                <a href="https://doi.org/10.2979/teachlearninqu.1.1.5" class="ctl-btn" target="_blank" rel="noopener" aria-label="Read the Article: Kreber (2013), The transformative potential of the scholarship of teaching (opens in new tab)">Read the Article</a>
+            </div>
+        </li>
+
+        <li class="ctl-ref-item">
+            <a class="ctl-ref-thumb-link" href="https://images.squarespace-cdn.com/content/v1/5dd5cd298063ab0b2e3bd192/1574381700275-PSZLNTTVQ95EUT7ZOIGM/SoTL+cycle.png" target="_blank" rel="noopener" aria-label="View full-size figure from Poole (2019) (opens in new tab)">
+                <img class="ctl-ref-thumb" src="https://images.squarespace-cdn.com/content/v1/5dd5cd298063ab0b2e3bd192/1574381700275-PSZLNTTVQ95EUT7ZOIGM/SoTL+cycle.png" alt="[Describe the figure from Poole (2019)]" loading="lazy" onerror="this.closest('.ctl-ref-thumb-link').remove()">
+            </a>
+            <div class="ctl-ref-body">
+                <p class="ctl-ref-citation">Poole, T. (2019, October 29). <em>How do I know if I&rsquo;m doing research or SoTL?</em> https://www.trishapoole.info/news/2019/10/29/research-vs-sotl</p>
+                <a href="https://www.trishapoole.info/news/2019/10/29/research-vs-sotl" class="ctl-btn" target="_blank" rel="noopener" aria-label="Read the Article: Poole (2019), How do I know if I'm doing research or SoTL? (opens in new tab)">Read the Article</a>
+            </div>
+        </li>
+
+        <li class="ctl-ref-item">
+            <a class="ctl-ref-thumb-link" href="https://societyopedia.com/wp-content/uploads/2026/07/Qualitative-Research-Methods.png" target="_blank" rel="noopener" aria-label="View full-size figure from Societyopedia (2026a) (opens in new tab)">
+                <img class="ctl-ref-thumb" src="https://societyopedia.com/wp-content/uploads/2026/07/Qualitative-Research-Methods-1024x683.png" alt="[Describe the figure from Societyopedia (2026a)]" loading="lazy" onerror="this.closest('.ctl-ref-thumb-link').remove()">
+            </a>
+            <div class="ctl-ref-body">
+                <p class="ctl-ref-citation">Societyopedia. (2026a, July 4). <em>Qualitative research methods: Definition, characteristics, types, data collection techniques, advantages and limitations</em>. https://societyopedia.com/qualitative-research-methods/</p>
+                <a href="https://societyopedia.com/qualitative-research-methods/" class="ctl-btn" target="_blank" rel="noopener" aria-label="Read the Article: Societyopedia (2026a), Qualitative research methods (opens in new tab)">Read the Article</a>
+            </div>
+        </li>
+
+        <li class="ctl-ref-item">
+            <a class="ctl-ref-thumb-link" href="https://societyopedia.com/wp-content/uploads/2026/07/Research-Methods-in-Social-Sciences.png" target="_blank" rel="noopener" aria-label="View full-size figure from Societyopedia (2026b) (opens in new tab)">
+                <img class="ctl-ref-thumb" src="https://societyopedia.com/wp-content/uploads/2026/07/Research-Methods-in-Social-Sciences-1024x683.png" alt="[Describe the figure from Societyopedia (2026b)]" loading="lazy" onerror="this.closest('.ctl-ref-thumb-link').remove()">
+            </a>
+            <div class="ctl-ref-body">
+                <p class="ctl-ref-citation">Societyopedia. (2026b, July 4). <em>Research methods in social sciences: Definition, types, approaches, techniques and importance</em>. https://societyopedia.com/research-methods-in-social-sciences/</p>
+                <a href="https://societyopedia.com/research-methods-in-social-sciences/" class="ctl-btn" target="_blank" rel="noopener" aria-label="Read the Article: Societyopedia (2026b), Research methods in social sciences (opens in new tab)">Read the Article</a>
+            </div>
+        </li>
+
+        <li class="ctl-ref-item">
+            <a class="ctl-ref-thumb-link" href="https://societyopedia.com/wp-content/uploads/2026/07/Quantitative-Research-Methods.png" target="_blank" rel="noopener" aria-label="View full-size figure from Societyopedia (2026c) (opens in new tab)">
+                <img class="ctl-ref-thumb" src="https://societyopedia.com/wp-content/uploads/2026/07/Quantitative-Research-Methods-1024x683.png" alt="[Describe the figure from Societyopedia (2026c)]" loading="lazy" onerror="this.closest('.ctl-ref-thumb-link').remove()">
+            </a>
+            <div class="ctl-ref-body">
+                <p class="ctl-ref-citation">Societyopedia. (2026c, July 7). <em>Quantitative research methods: Definition, characteristics and types</em>. https://societyopedia.com/quantitative-research-method/</p>
+                <a href="https://societyopedia.com/quantitative-research-method/" class="ctl-btn" target="_blank" rel="noopener" aria-label="Read the Article: Societyopedia (2026c), Quantitative research methods (opens in new tab)">Read the Article</a>
+            </div>
+        </li>
+
+        <li class="ctl-ref-item">
+            <a class="ctl-ref-thumb-link" href="https://societyopedia.com/wp-content/uploads/2026/07/Research-Design-in-Social-Science-Research.png" target="_blank" rel="noopener" aria-label="View full-size figure from Societyopedia (2026d) (opens in new tab)">
+                <img class="ctl-ref-thumb" src="https://societyopedia.com/wp-content/uploads/2026/07/Research-Design-in-Social-Science-Research-1024x683.png" alt="[Describe the figure from Societyopedia (2026d)]" loading="lazy" onerror="this.closest('.ctl-ref-thumb-link').remove()">
+            </a>
+            <div class="ctl-ref-body">
+                <p class="ctl-ref-citation">Societyopedia. (2026d, July 8). <em>Research design in social science research: Definition and types</em>. https://societyopedia.com/research-design-in-social-science-research/</p>
+                <a href="https://societyopedia.com/research-design-in-social-science-research/" class="ctl-btn" target="_blank" rel="noopener" aria-label="Read the Article: Societyopedia (2026d), Research design in social science research (opens in new tab)">Read the Article</a>
+            </div>
+        </li>
+
+        <li class="ctl-ref-item">
+            <a class="ctl-ref-thumb-link" href="https://doi.org/10.2979/teachlearninqu.1.1.95" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                <img class="ctl-ref-thumb ctl-ref-thumb--cover" src="https://www.jstor.org/cover-image/272ff254-5597-3267-8f18-629d7238f44d" alt="" loading="lazy" onerror="this.closest('.ctl-ref-thumb-link').remove()">
+            </a>
+            <div class="ctl-ref-body">
+                <p class="ctl-ref-citation">Trigwell, K. (2013). Evidence of the impact of scholarship of teaching and learning purposes. <em>Teaching &amp; Learning Inquiry: The ISSOTL Journal, 1</em>(1), 95&ndash;105. https://doi.org/10.2979/teachlearninqu.1.1.95</p>
+                <a href="https://doi.org/10.2979/teachlearninqu.1.1.95" class="ctl-btn" target="_blank" rel="noopener" aria-label="Read the Article: Trigwell (2013), Evidence of the impact of scholarship of teaching and learning purposes (opens in new tab)">Read the Article</a>
+            </div>
+        </li>
+
+    </ul>
+</section>
