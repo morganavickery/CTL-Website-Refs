@@ -1,88 +1,89 @@
-## Homepage widget: static welcome text + a 6-tile nav grid linking to the
-## site's top-level sections. Resources' two subpages each get their own
-## tile. Tile labels/hrefs are hardcoded, not pulled from page titles — edit
-## directly if the IA changes.
+## Welcome to the CTL: welcome text and a grid of tiles linking to the
+## site's main sections. Tile labels and links are typed in directly.
+## Each whole-card link is named by its title (aria-labelledby) and described
+## by its blurb (aria-describedby); keep those IDs unique when adding a tile.
 
 <p>
     The Center for Teaching and Learning (CTL) supports our community through developing and delivering engaging and innovative teaching resources for faculty and staff. We collaborate with offices, departments, and individual faculty members to improve teaching effectiveness and student success.
-
+</p>
+<p>
     We support faculty and staff in every unit to ensure that Cortland provides equitable, accessible learning environments, advancing the university’s principles through well-researched, data-driven design.
 </p>
 
-<div class="container py-4">
+<nav class="container py-4" aria-label="CTL site sections">
   <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
 
     <div class="col">
-      <a href="/centers/ctl/request-support" class="card h-100 text-decoration-none text-body ctl-nav-tile">
+      <a href="/centers/ctl/request-support" class="card h-100 text-decoration-none text-body ctl-nav-tile" aria-labelledby="ctlNavTileSupportTitle" aria-describedby="ctlNavTileSupportDesc">
         <div class="card-body">
           <div class="d-flex align-items-center gap-3 mb-2">
             <i class="bi bi-chat-dots fs-3" aria-hidden="true"></i>
-            <h3 class="h5 fw-bold mb-0 card-title">Request Support</h3>
+            <h2 class="h5 fw-bold mb-0 card-title" id="ctlNavTileSupportTitle">Request Support</h2>
           </div>
-          <p class="card-text mb-0">Access a CTL service or meet with a designer or technologist.</p>
+          <p class="card-text mb-0" id="ctlNavTileSupportDesc">Access a CTL service or meet with a designer or technologist.</p>
         </div>
       </a>
     </div>
 
     <div class="col">
-      <a href="/centers/ctl/events" class="card h-100 text-decoration-none text-body ctl-nav-tile">
+      <a href="/centers/ctl/events" class="card h-100 text-decoration-none text-body ctl-nav-tile" aria-labelledby="ctlNavTileEventsTitle" aria-describedby="ctlNavTileEventsDesc">
         <div class="card-body">
           <div class="d-flex align-items-center gap-3 mb-2">
             <i class="bi bi-calendar-check fs-3" aria-hidden="true"></i>
-            <h3 class="h5 fw-bold mb-0 card-title">Events</h3>
+            <h2 class="h5 fw-bold mb-0 card-title" id="ctlNavTileEventsTitle">Events</h2>
           </div>
-          <p class="card-text mb-0">Attend an upcoming workshop, reading group, showcase, webinar, or conference.</p>
+          <p class="card-text mb-0" id="ctlNavTileEventsDesc">Attend an upcoming workshop, reading group, showcase, webinar, or conference.</p>
         </div>
       </a>
     </div>
 
     <div class="col">
-      <a href="/centers/ctl/opportunities" class="card h-100 text-decoration-none text-body ctl-nav-tile">
+      <a href="/centers/ctl/opportunities" class="card h-100 text-decoration-none text-body ctl-nav-tile" aria-labelledby="ctlNavTileOpportunitiesTitle" aria-describedby="ctlNavTileOpportunitiesDesc">
         <div class="card-body">
           <div class="d-flex align-items-center gap-3 mb-2">
             <i class="bi bi-cash-coin fs-3" aria-hidden="true"></i>
-            <h3 class="h5 fw-bold mb-0 card-title">Opportunities</h3>
+            <h2 class="h5 fw-bold mb-0 card-title" id="ctlNavTileOpportunitiesTitle">Opportunities</h2>
           </div>
-          <p class="card-text mb-0">Explore internal awards, grants, and programs — current opportunities and past recipients.</p>
+          <p class="card-text mb-0" id="ctlNavTileOpportunitiesDesc">Explore internal awards, grants, and programs — current opportunities and past recipients.</p>
         </div>
       </a>
     </div>
 
     <div class="col">
-      <a href="/centers/ctl/resources/instructional-design-resources" class="card h-100 text-decoration-none text-body ctl-nav-tile">
+      <a href="/centers/ctl/resources/instructional-design-resources" class="card h-100 text-decoration-none text-body ctl-nav-tile" aria-labelledby="ctlNavTileInstDesignTitle" aria-describedby="ctlNavTileInstDesignDesc">
         <div class="card-body">
           <div class="d-flex align-items-center gap-3 mb-2">
             <i class="bi bi-book fs-3" aria-hidden="true"></i>
-            <h3 class="h5 fw-bold mb-0 card-title">Instructional Design Resources</h3>
+            <h2 class="h5 fw-bold mb-0 card-title" id="ctlNavTileInstDesignTitle">Instructional Design Resources</h2>
           </div>
-          <p class="card-text mb-0">Browse our instructional design resources for curriculum planning and design frameworks.</p>
+          <p class="card-text mb-0" id="ctlNavTileInstDesignDesc">Browse our instructional design resources for curriculum planning and design frameworks.</p>
         </div>
       </a>
     </div>
 
     <div class="col">
-      <a href="/centers/ctl/resources/technology-resources" class="card h-100 text-decoration-none text-body ctl-nav-tile">
+      <a href="/centers/ctl/resources/technology-resources" class="card h-100 text-decoration-none text-body ctl-nav-tile" aria-labelledby="ctlNavTileTechTitle" aria-describedby="ctlNavTileTechDesc">
         <div class="card-body">
           <div class="d-flex align-items-center gap-3 mb-2">
             <i class="bi bi-laptop fs-3" aria-hidden="true"></i>
-            <h3 class="h5 fw-bold mb-0 card-title">Technology Resources</h3>
+            <h2 class="h5 fw-bold mb-0 card-title" id="ctlNavTileTechTitle">Technology Resources</h2>
           </div>
-          <p class="card-text mb-0">Get help with instructional technology tools and software.</p>
+          <p class="card-text mb-0" id="ctlNavTileTechDesc">Get help with instructional technology tools and software.</p>
         </div>
       </a>
     </div>
 
     <div class="col">
-      <a href="/centers/ctl/about" class="card h-100 text-decoration-none text-body ctl-nav-tile">
+      <a href="/centers/ctl/about" class="card h-100 text-decoration-none text-body ctl-nav-tile" aria-labelledby="ctlNavTileAboutTitle" aria-describedby="ctlNavTileAboutDesc">
         <div class="card-body">
           <div class="d-flex align-items-center gap-3 mb-2">
             <i class="bi bi-info-circle fs-3" aria-hidden="true"></i>
-            <h3 class="h5 fw-bold mb-0 card-title">About the CTL</h3>
+            <h2 class="h5 fw-bold mb-0 card-title" id="ctlNavTileAboutTitle">About the CTL</h2>
           </div>
-          <p class="card-text mb-0">Learn about the Center for Teaching &amp; Learning, our staff, and our impact.</p>
+          <p class="card-text mb-0" id="ctlNavTileAboutDesc">Learn about the Center for Teaching &amp; Learning, our staff, and our impact.</p>
         </div>
       </a>
     </div>
 
   </div>
-</div>
+</nav>

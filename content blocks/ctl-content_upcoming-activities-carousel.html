@@ -1,29 +1,20 @@
-## Welcome to the CTL — Upcoming Events & Opportunities carousel.
-## Pulls CtlActivity, filters to isEvent/isOpportunity, computes a per-record
-## relevant date (eventStartDate/eventEndDate for events, signupDeadline/
-## submissionDeadline for opportunities), keeps future-dated items, bubble-
-## sorts ascending, renders in a horizontal-scroll row (.ctl-hscroll) linking
-## to /centers/ctl/activities/{urlMapPattern}. Badge handles the
-## both-event-and-opportunity case.
-##
-## Velocity engine limits shaping the sort code below: no map literals, no
-## $foreach.count, no inline arithmetic inside .get()/[] (pre-compute the
-## index into a variable first), and [m..n] is descending when m > n — use
-## fixed ranges + #if guards, never bounds derived from a value that can hit
-## zero.
-##
-## .ctl-hscroll CSS/JS is duplicated in ctl-content_featured-instructional-resources.html
-## (each carousel widget is self-contained); the button-binding script guards
-## against double-binding since both carousels can appear on the same page.
+## Welcome to the CTL: "Upcoming Events & Opportunities" scrolling row.
+## Shows upcoming events and open opportunities, soonest first, each with
+## a type badge (Event, Award, Grant / Funding, or Program / Community).
+## Manually scrolled row (no auto-advance); the arrow buttons are bound by
+## the script at the bottom of this block, which shares its double-bind guard
+## (data-ctl-hscroll-bound) with the Featured Resources block.
 
-<!-- .ctl-hscroll* / .ctl-activity-card classes are defined in the shared
-     stylesheet (styles/ctl-widgets.css). -->
-
-<div class="container py-4">
-  <h2 class="h3 fw-bold mb-4">Upcoming Events &amp; Opportunities</h2>
+<section class="container py-4" aria-labelledby="ctlUpcomingActivitiesHeading">
+  <h2 class="h3 fw-bold mb-4" id="ctlUpcomingActivitiesHeading">Upcoming Events &amp; Opportunities</h2>
 
 #set($now = $date.getDate())
 #set($nowMs = $now.getTime())
+
+## Category lists for the type badge — list lookups instead of a long
+## chained condition, which the dotcms.cloud firewall can block on save.
+#set($awardCats = ["Award"])
+#set($grantCats = ["Grant", "Fellowship", "Teaching Grant", "Research Grant"])
 
 #set($activityQuery = "+contentType:CtlActivity +languageId:1 +live:true +deleted:false")
 #set($allActivities = $dotcontent.pull($activityQuery, 100, "score"))
@@ -73,8 +64,7 @@
     </div>
 #end
 
-## ---- manual bubble sort ascending by relevantMs — fixed ranges + #if guards,
-##      never [1..$n]/[1..($n-$i)] (see the range-operator gotcha above) ----
+## ---- sort ascending by relevantMs (soonest first) ----
 #set($n = $upcomingItems.size())
 #foreach($i in [0..99])
   #if($i < $n)
@@ -113,9 +103,9 @@
 
 #if($upcomingItems.size() > 0)
   <div class="ctl-hscroll-wrap">
-  <button type="button" class="ctl-hscroll-btn ctl-hscroll-prev" aria-label="Scroll left"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
-  <button type="button" class="ctl-hscroll-btn ctl-hscroll-next" aria-label="Scroll right"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
-  <div class="ctl-hscroll">
+  <button type="button" class="ctl-hscroll-btn ctl-hscroll-prev" aria-label="Scroll upcoming events and opportunities left" aria-controls="ctlUpcomingActivitiesList"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+  <button type="button" class="ctl-hscroll-btn ctl-hscroll-next" aria-label="Scroll upcoming events and opportunities right" aria-controls="ctlUpcomingActivitiesList"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+  <div class="ctl-hscroll" id="ctlUpcomingActivitiesList" role="list" aria-labelledby="ctlUpcomingActivitiesHeading">
       #set($slideCount = 0)
       #foreach($item in $upcomingItems)
         #set($slideCount = $slideCount + 1)
@@ -123,30 +113,58 @@
         #set($isEventItem = $upcomingIsEvent.get($slideIdx))
         #set($isOppItem = $upcomingIsOpp.get($slideIdx))
 
-        #set($badgeLabel = "Opportunity")
-        #set($badgeBg = "var(--ctl-navy-tint)")
-        #set($badgeColor = "var(--ctl-navy)")
-        #if($isEventItem && $isOppItem)
-            #set($badgeLabel = "Event &amp; Opportunity")
-            #set($badgeBg = "var(--ctl-maroon)")
-            #set($badgeColor = "#fff")
-        #elseif($isEventItem)
-            #set($badgeLabel = "Event")
-            #set($badgeBg = "var(--ctl-maroon-tint)")
-            #set($badgeColor = "var(--ctl-maroon)")
+        #set($hasAward = false)
+        #set($hasGrant = false)
+        #if($item.categories && $item.categories.size() > 0)
+            #foreach($cat in $item.categories)
+                #set($catName = "$!cat.categoryName")
+                #if($awardCats.contains($catName))
+                    #set($hasAward = true)
+                #elseif($grantCats.contains($catName))
+                    #set($hasGrant = true)
+                #end
+            #end
         #end
 
-        <div class="ctl-hscroll-item">
+        #set($badgeLabel = "Event")
+        #if($isOppItem && $hasAward)
+            #set($badgeLabel = "Award")
+        #elseif($isOppItem && $hasGrant)
+            #set($badgeLabel = "Grant / Funding")
+        #elseif($isOppItem)
+            #set($badgeLabel = "Program / Community")
+        #end
+
+        <div class="ctl-hscroll-item" role="listitem">
           <div class="card h-100 position-relative ctl-activity-card">
             #if("$!item.thumbnail.fileName" != "")
-              <img src="$item.thumbnail.path$item.thumbnail.fileName" class="card-img-top" alt="$item.title">
+              <img src="$item.thumbnail.path$item.thumbnail.fileName" class="card-img-top" alt="">
             #end
             <div class="card-body">
-              <span class="ctl-badge mb-2" style="background-color: $badgeBg; color: $badgeColor;">$badgeLabel</span>
+              <span class="ctl-badge mb-2" style="background-color: var(--ctl-maroon-tint); color: var(--ctl-maroon);">$badgeLabel</span>
               <h3 class="h5 card-title">
                 <a href="/centers/ctl/activities/$item.urlMapPattern" class="stretched-link">$item.title</a>
               </h3>
-              <p class="card-text">$item.shortDescription</p>
+              <ul class="list-unstyled small text-muted mb-2">
+                #if("$!item.eventStartDate" != "")
+                  <li class="d-flex gap-2"><i class="bi bi-calendar-event" aria-hidden="true"></i><span><span class="visually-hidden">Date: </span>$date.format('MMM d', $item.eventStartDate)#if("$!item.eventEndDate" != "" && $item.eventStartDate != $item.eventEndDate) &ndash; $date.format('MMM d, yyyy', $item.eventEndDate)#else, $date.format('yyyy', $item.eventStartDate)#end</span></li>
+                #end
+                #if("$!item.eventStartTime" != "")
+                  <li class="d-flex gap-2"><i class="bi bi-clock" aria-hidden="true"></i><span><span class="visually-hidden">Time: </span>$date.format('h:mma', $item.eventStartTime).toLowerCase()#if("$!item.eventEndTime" != "") &ndash; $date.format('h:mma', $item.eventEndTime).toLowerCase()#end</span></li>
+                #end
+                #if("$!item.eventLocation" != "")
+                  <li class="d-flex gap-2"><i class="bi bi-geo-alt" aria-hidden="true"></i><span><span class="visually-hidden">Location: </span>$item.eventLocation</span></li>
+                #end
+                #if($isOppItem && "$!item.signupDeadline" != "")
+                  <li class="d-flex gap-2"><i class="bi bi-calendar-x" aria-hidden="true"></i><span><strong>Deadline:</strong> $date.format('MMM d, yyyy', $item.signupDeadline)</span></li>
+                #end
+                #if($isOppItem && "$!item.submissionDeadline" != "")
+                  <li class="d-flex gap-2"><i class="bi bi-send" aria-hidden="true"></i><span><strong>Submissions due:</strong> $date.format('MMM d, yyyy', $item.submissionDeadline)</span></li>
+                #end
+              </ul>
+              #if("$!item.shortDescription" != "")
+                <p class="card-text">$item.shortDescription</p>
+              #end
             </div>
           </div>
         </div>
@@ -156,10 +174,13 @@
 #else
   <p class="text-muted">No upcoming events or opportunities at this time.</p>
 #end
-</div>
+</section>
 
 <script>
+/* Arrow-button scrolling for .ctl-hscroll rows; skips buttons already bound by
+   another block, and jumps instead of smooth-scrolling under reduced motion. */
 (function () {
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.querySelectorAll('.ctl-hscroll-btn').forEach(function (btn) {
         if (btn.dataset.ctlHscrollBound) { return; }
         btn.dataset.ctlHscrollBound = '1';
@@ -169,7 +190,7 @@
             if (!scroller) { return; }
             var amount = scroller.clientWidth * 0.9;
             var dir = btn.classList.contains('ctl-hscroll-next') ? 1 : -1;
-            scroller.scrollBy({ left: amount * dir, behavior: 'smooth' });
+            scroller.scrollBy({ left: amount * dir, behavior: reduceMotion ? 'auto' : 'smooth' });
         });
     });
 })();

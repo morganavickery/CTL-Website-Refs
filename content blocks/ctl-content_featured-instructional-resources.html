@@ -1,22 +1,10 @@
-## Welcome to the CTL — Featured Resources carousel.
-## Pulls CtlInstructionalResource, filters to featured.selectValue == "yes"
-## AND non-empty reviewedBy (QC gate), renders in a horizontal-scroll row
-## (.ctl-hscroll) using the same card markup as the Instructional Design Resources listing
-## widget. No cap on featured item count; no auto-play, user scrolls manually.
-## featured is a Radio field — filtered in Velocity via pull-all + .selectValue,
-## not a Lucene query.
-## If no items are featured+reviewed, falls back to the 3 most recently modified
-## reviewed resources (bubble sort descending by modDate — fixed [0..99] range +
-## #if guards, per CLAUDE.md's Velocity range-operator gotcha).
-## .ctl-hscroll CSS/JS is duplicated in ctl-content_upcoming-activities-carousel.html
-## (each carousel widget is self-contained); the button-binding script guards
-## against double-binding since both carousels can appear on the same page.
+## Welcome to the CTL: "Featured Resources" scrolling row. Shows
+## instructional resources marked as featured (and reviewed). If none are
+## featured, shows the three most recently updated resources instead.
+## Also powers the arrow buttons for the Upcoming Events carousel.
 
-<!-- .ctl-hscroll* / .ctl-res-* classes are defined in the shared stylesheet
-     (styles/ctl-widgets.css). -->
-
-<div class="container py-4">
-  <h2 class="h3 fw-bold mb-4">Featured Resources</h2>
+<section class="container py-4" aria-labelledby="ctlFeatResHeading">
+  <h2 class="h3 fw-bold mb-4" id="ctlFeatResHeading">Featured Resources</h2>
 
 #set($allResources = $dotcontent.pull("+contentType:CtlInstructionalResource +languageId:1 +live:true", 500, "score"))
 
@@ -89,9 +77,9 @@
 
 #if($featResources.size() > 0)
   <div class="ctl-hscroll-wrap">
-  <button type="button" class="ctl-hscroll-btn ctl-hscroll-prev" aria-label="Scroll left"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
-  <button type="button" class="ctl-hscroll-btn ctl-hscroll-next" aria-label="Scroll right"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
-  <div class="ctl-hscroll">
+  <button type="button" class="ctl-hscroll-btn ctl-hscroll-prev" aria-label="Scroll featured resources left"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+  <button type="button" class="ctl-hscroll-btn ctl-hscroll-next" aria-label="Scroll featured resources right"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+  <div class="ctl-hscroll" role="list">
       #set($topicParentNames = ["Course Policies, Norms, & Expectations", "Curriculum Design", "Student Engagement", "Assessment & Grading", "Course Materials & Tooling", "Classroom Climate & Student Voice"])
       #foreach($r in $featResources)
 
@@ -145,7 +133,7 @@
 
         #set($cardDesc = "$!r.shortDescription")
 
-        <div class="ctl-hscroll-item ctl-res-card-wrap"
+        <div class="ctl-hscroll-item ctl-res-card-wrap" role="listitem"
              data-format="$fmtStr"
              data-modality="$modStr"
              data-topics="$topicStr"
@@ -184,7 +172,7 @@
 #else
   <p class="text-muted">No featured resources at this time.</p>
 #end
-</div>
+</section>
 
 <script>
 (function () {
@@ -197,7 +185,8 @@
             if (!scroller) { return; }
             var amount = scroller.clientWidth * 0.9;
             var dir = btn.classList.contains('ctl-hscroll-next') ? 1 : -1;
-            scroller.scrollBy({ left: amount * dir, behavior: 'smooth' });
+            var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            scroller.scrollBy({ left: amount * dir, behavior: (reduceMotion ? 'auto' : 'smooth') });
         });
     });
 })();
