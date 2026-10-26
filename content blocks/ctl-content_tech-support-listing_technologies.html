@@ -1,30 +1,13 @@
 ## ============================================================
-## Resources > For Technologies — CtlTechSupport listing.
-## dotCMS widget variable: CtlWidgetTechSupportListing
-## Content type: CtlTechSupport (see dotCMS Variable Map.md).
-##
-## Cards link straight out to the TDX/university knowledge base article in
-## a new tab — there is no on-site detail page for these items.
-##
-## Need to know:
-## - toolsCovered/tasksFunctions are Multi-Select fields -> CheckboxMap-style
-##   accessor: .selectedValues holds the stored option VALUE (e.g.
-##   "brightspace"), not the display label ("Brightspace") — map each through
-##   the parallel .values/.options arrays to get the label, same pattern as
-##   this codebase's modality field. Not Category fields, so no .categoryName
-##   iteration.
-## - Both filter facets are checkbox-based multiselect with different logic
-##   across vs. within a facet: OR within a facet (Tool=Brightspace OR YuJa
-##   shows either), AND across facets (Tool=Brightspace AND Task=Grading
-##   narrows to both). This differs from the Instructional Design listing's
-##   topic cloud, which ANDs every selection — don't copy that logic here.
+## Resources > For Technologies: searchable list of tech support articles,
+## filterable by tool and by task. Each card opens the full article on the
+## university knowledge base in a new tab.
 ## ============================================================
 
 #set($allTechItems = $dotcontent.pull("+contentType:CtlTechSupport +languageId:1 +live:true", 500, "score"))
 
-<!-- .ctl-tech-* classes are defined in the shared stylesheet
-     (styles/ctl-widgets.css); card visuals reuse .ctl-res-card/.ctl-res-pill
-     from the Instructional Design listing's shared design system. -->
+<!-- .ctl-tech-* / .ctl-res-* classes are defined in the shared stylesheet
+     (styles/ctl-widgets.css). -->
 
 <div class="ctl-res-listing">
 
@@ -37,36 +20,35 @@
 #else
 
     ## ---- Filter bar: search on top, then Tool | Task/Function columns ----
-    <div class="ctl-res-filterbar d-none" id="ctlTechFilterBar">
+    ## Each checkbox group is labelled by its visible heading via aria-labelledby.
+    <div class="ctl-res-filterbar d-none" id="ctlTechFilterBar" role="search" aria-label="Filter tech support articles">
         <div class="mb-3">
-            <input type="text" class="form-control form-control-sm ctl-res-search-input" id="ctlTechSearch"
-                   placeholder="Search tech support articles&hellip;" />
+            <label for="ctlTechSearch" class="visually-hidden">Search tech support articles</label>
+            <input type="search" class="form-control form-control-sm ctl-res-search-input" id="ctlTechSearch"
+                   placeholder="Search tech support articles&hellip;" aria-controls="ctlTechGrid" />
         </div>
         <div class="row row-cols-1 g-3">
             <div class="col" id="ctlTechFilterToolCol">
-                <span class="ctl-res-filter-label">Tool</span>
-                <div class="ctl-res-radio-list ctl-tech-checkbox-list ctl-res-subpanel" id="ctlTechFilterTool"></div>
+                <span class="ctl-res-filter-label" id="ctlTechToolLabel">Tool</span>
+                <div class="ctl-res-radio-list ctl-tech-checkbox-list ctl-res-subpanel" id="ctlTechFilterTool" role="group" aria-labelledby="ctlTechToolLabel"></div>
             </div>
             <div class="col" id="ctlTechFilterTaskCol">
-                <span class="ctl-res-filter-label">Task / Function</span>
-                <div class="ctl-res-radio-list ctl-tech-checkbox-list ctl-res-subpanel" id="ctlTechFilterTask"></div>
+                <span class="ctl-res-filter-label" id="ctlTechTaskLabel">Task / Function</span>
+                <div class="ctl-res-radio-list ctl-tech-checkbox-list ctl-res-subpanel" id="ctlTechFilterTask" role="group" aria-labelledby="ctlTechTaskLabel"></div>
             </div>
         </div>
     </div>
 
-    <p class="ctl-res-count" id="ctlTechCount"></p>
+    ## Result count doubles as the screen-reader announcement for filter changes.
+    <p class="ctl-res-count" id="ctlTechCount" role="status" aria-live="polite" aria-atomic="true"></p>
 
     ## ---- The cards ----
+    <h2 class="visually-hidden">Tech support articles</h2>
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="ctlTechGrid">
         #foreach($r in $allTechItems)
 
-            ## --- toolsCovered / tasksFunctions: CheckboxMap selectedValues
-            ##     mapped to display labels via the parallel values/options
-            ##     arrays, then pipe-joined (same pattern as instRes-parent's
-            ##     modality). A blank or literal "false" label is skipped —
-            ##     some records carry a stray "false" selected value that
-            ##     isn't a real configured option; don't let it surface as a
-            ##     badge or filter choice. ---
+            ## --- toolsCovered / tasksFunctions: display labels, skipping blank
+            ##     or stray "false" values ---
             #set($toolStr = "")
             #if($r.toolsCovered && $r.toolsCovered.selectedValues && $r.toolsCovered.selectedValues.size() > 0)
                 #foreach($sv in $r.toolsCovered.selectedValues)
@@ -112,11 +94,15 @@
                             #end
                         </div>
                         <h3 class="h5 card-title">
+                            #if("$!r.knowledgeBaseUrl" != "")
                             <a href="$!r.knowledgeBaseUrl" target="_blank" rel="noopener noreferrer" class="stretched-link">
                                 $!r.articleTitle
                                 <span class="ctl-tech-ext-icon" aria-hidden="true">&#8599;</span>
                                 <span class="visually-hidden">(opens in a new tab)</span>
                             </a>
+                            #else
+                            $!r.articleTitle
+                            #end
                         </h3>
                         #if("$!r.shortDescription" != "")
                             <p class="card-text small ctl-tech-card-desc">$!r.shortDescription</p>
@@ -149,6 +135,20 @@ document.addEventListener('DOMContentLoaded', function() {
     var cards = Array.prototype.slice.call(grid.querySelectorAll('.ctl-tech-card-wrap'));
     var countEl = document.getElementById('ctlTechCount');
     var emptyEl = document.getElementById('ctlTechEmpty');
+
+    // Dimmed options also get a visually-hidden note so the state isn't conveyed by opacity alone.
+    function setDimmed(el, on) {
+        el.classList.toggle('ctl-res-dimmed', on);
+        var note = el.querySelector('.ctl-res-dim-note');
+        if (on && !note) {
+            note = document.createElement('span');
+            note.className = 'visually-hidden ctl-res-dim-note';
+            note.textContent = ' (no matching articles)';
+            el.appendChild(note);
+        } else if (!on && note) {
+            note.parentNode.removeChild(note);
+        }
+    }
 
     function attrList(card, attr) {
         return (card.getAttribute(attr) || '').split('|').map(function(v) { return v.trim(); }).filter(function(v) { return v !== ''; });
@@ -234,12 +234,12 @@ document.addEventListener('DOMContentLoaded', function() {
             var tools = state.tools, tasks = state.tasks;
             if (e.input.checked) {
                 // already selected — never dim an active choice
-                e.labelEl.classList.remove('ctl-res-dimmed');
+                setDimmed(e.labelEl, false);
                 return;
             }
             if (e.dim === 'tools') { tools = tools.concat([e.value]); }
             if (e.dim === 'tasks') { tasks = tasks.concat([e.value]); }
-            e.labelEl.classList.toggle('ctl-res-dimmed', !anyMatch(tools, tasks));
+            setDimmed(e.labelEl, !anyMatch(tools, tasks));
         });
     }
 
@@ -252,17 +252,28 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         emptyEl.classList.toggle('d-none', shown !== 0);
-        countEl.textContent = 'Showing ' + shown + ' of ' + cards.length + ' articles';
+        countEl.textContent = shown === 0
+            ? 'No tech support articles match your filters.'
+            : 'Showing ' + shown + ' of ' + cards.length + ' articles';
 
         updateDimming();
     }
 
-    // ---- clear all ----
+    // ---- clear all: the button hides itself, so focus returns to the search box ----
     document.getElementById('ctlTechClear').addEventListener('click', function() {
         state = { tools: [], tasks: [], search: '' };
         searchBox.value = '';
         facetEntries.forEach(function(e) { e.input.checked = false; });
         applyFilters();
+        searchBox.focus();
+    });
+
+    // ---- clamped descriptions: screen readers already get the full text; a title
+    //      tooltip exposes it to mouse users when the 3-line clamp cuts it off ----
+    document.querySelectorAll('.ctl-tech-card-desc').forEach(function(d) {
+        if (d.scrollHeight > d.clientHeight + 1) {
+            d.setAttribute('title', d.textContent.trim());
+        }
     });
 
     applyFilters();

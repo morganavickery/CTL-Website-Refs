@@ -1,15 +1,7 @@
 ## ============================================================
-## Resources > Instructional Design Resources — CtlInstructionalResource listing (v8).
-## dotCMS widget variable: CtlWidgetInstructionalParent
-## Filters out unreviewed items (reviewedBy empty = QC-gated, edit-mode shows
-## a count). Cards support radio filters (format/modality), a collapsible
-## topic pill cloud, and featured pinning.
-##
-## Need to know:
-## - modality is a Checkbox -> .selectedValues, mapped to labels
-## - featured is a Radio -> .selectValue only
-## - formatType/topics/frameworks are Category fields -> iterate + .categoryName
-##   (not a direct $r.format/$r.category attribute)
+## Resources > For Instructional Design: searchable, filterable list of
+## instructional resources. Visitors can filter by format, modality, and
+## topic. Only reviewed resources appear; featured ones are pinned to the top.
 ## ============================================================
 
 #set($allResources = $dotcontent.pull("+contentType:CtlInstructionalResource +languageId:1 +live:true", 500, "score"))
@@ -45,30 +37,34 @@
 #else
 
     ## ---- Filter bar: search on top, then Format | Modality | Topics columns ----
-    <div class="ctl-res-filterbar d-none" id="ctlResFilterBar">
+    ## Each option group is labelled by its visible heading via aria-labelledby.
+    <div class="ctl-res-filterbar d-none" id="ctlResFilterBar" role="search" aria-label="Filter instructional resources">
         <div class="mb-3">
-            <input type="text" class="form-control form-control-sm ctl-res-search-input" id="ctlResSearch"
-                   placeholder="Search resources&hellip;" />
+            <label for="ctlResSearch" class="visually-hidden">Search resources</label>
+            <input type="search" class="form-control form-control-sm ctl-res-search-input" id="ctlResSearch"
+                   placeholder="Search resources&hellip;" aria-controls="ctlResGrid" />
         </div>
         <div class="mb-3" id="ctlResFilterTopicCol">
-            <span class="ctl-res-filter-label">Topics</span>
-            <div id="ctlResTopicCloud" class="ctl-res-subpanel"></div>
+            <span class="ctl-res-filter-label" id="ctlResTopicLabel">Topics</span>
+            <div id="ctlResTopicCloud" class="ctl-res-subpanel" role="group" aria-labelledby="ctlResTopicLabel"></div>
         </div>
         <div class="row row-cols-1 row-cols-md-2 g-3">
             <div class="col" id="ctlResFilterFormatCol">
-                <span class="ctl-res-filter-label">Format</span>
-                <div class="ctl-res-radio-list ctl-res-subpanel" id="ctlResFilterFormat"></div>
+                <span class="ctl-res-filter-label" id="ctlResFormatLabel">Format</span>
+                <div class="ctl-res-radio-list ctl-res-subpanel" id="ctlResFilterFormat" role="radiogroup" aria-labelledby="ctlResFormatLabel"></div>
             </div>
             <div class="col" id="ctlResFilterModalityCol">
-                <span class="ctl-res-filter-label">Course Modality</span>
-                <div class="ctl-res-radio-list ctl-res-subpanel" id="ctlResFilterModality"></div>
+                <span class="ctl-res-filter-label" id="ctlResModalityLabel">Course Modality</span>
+                <div class="ctl-res-radio-list ctl-res-subpanel" id="ctlResFilterModality" role="radiogroup" aria-labelledby="ctlResModalityLabel"></div>
             </div>
         </div>
     </div>
 
-    <p class="ctl-res-count" id="ctlResCount"></p>
+    ## Result count doubles as the screen-reader announcement for filter changes.
+    <p class="ctl-res-count" id="ctlResCount" role="status" aria-live="polite" aria-atomic="true"></p>
 
     ## ---- The cards ----
+    <h2 class="visually-hidden">Resource results</h2>
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="ctlResGrid">
         #foreach($r in $visibleResources)
 
@@ -119,9 +115,7 @@
 
             #set($cardDesc = "$!r.shortDescription")
 
-            ## --- body: WYSIWYG -> tags stripped, entities escaped, dropped
-            ##     into a hidden node below so search (which matches against
-            ##     card.textContent) also reaches the long description ---
+            ## --- body: plain-text copy kept hidden on the card so search covers it ---
             #set($bodyPlain = "$!r.body")
             #set($bodyPlain = $bodyPlain.replaceAll('<[^>]*>', ' '))
             #set($bodyPlain = $bodyPlain.replaceAll('&', '&amp;'))
@@ -182,11 +176,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var emptyEl = document.getElementById('ctlResEmpty');
 
     // ---- topic schema: parent categories and their child topics ----
-    // Keep in sync with the dotCMS category tree. Topics found on cards but not
-    // listed here fall into a "More Topics" group, so new topics still filter.
-    // A topic can appear in more than one group's children array (e.g. "Interactivity"
-    // spans Course Materials & Tooling + Student Engagement) - it will render its own
-    // pill under each heading it's listed in, all wired to the same filter value.
+    // Keep in sync with the dotCMS category tree; unlisted topics go under "More Topics".
     var TOPIC_SCHEMA = [
         { parent: 'Course Policies, Norms, & Expectations', children: ['Grade Schemes', 'AI Use', 'Attendance', 'Student Wellbeing', 'Participation', 'Communication', 'Accessibility', 'Course Planning / Schedule', 'Resubmission', 'Syllabi'] },
         { parent: 'Curriculum Design', children: ['Activity Design', 'Lectures + Slides', 'Assignments', 'Learning Objectives & Sequencing'] },
@@ -216,7 +206,7 @@ document.addEventListener('DOMContentLoaded', function() {
             inner.classList.add('is-featured');
             var flag = document.createElement('span');
             flag.className = 'ctl-res-featured-flag';
-            flag.textContent = '\u2605 Featured';
+            flag.innerHTML = '<span aria-hidden="true">\u2605</span> Featured';
             inner.appendChild(flag);
         }
     });
@@ -234,6 +224,20 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // ---- helpers ----
+    // Dimmed options also get a visually-hidden note so the state isn't conveyed by opacity alone.
+    function setDimmed(el, on) {
+        el.classList.toggle('ctl-res-dimmed', on);
+        var note = el.querySelector('.ctl-res-dim-note');
+        if (on && !note) {
+            note = document.createElement('span');
+            note.className = 'visually-hidden ctl-res-dim-note';
+            note.textContent = ' (no exact matches)';
+            el.appendChild(note);
+        } else if (!on && note) {
+            note.parentNode.removeChild(note);
+        }
+    }
+
     function attrHas(card, attr, value) {
         if (value === '') { return true; }
         var parts = (card.getAttribute(attr) || '').split('|');
@@ -340,6 +344,7 @@ document.addEventListener('DOMContentLoaded', function() {
             btn.type = 'button';
             btn.className = 'ctl-res-pill ctl-res-topic-pill';
             btn.textContent = v;
+            btn.setAttribute('aria-pressed', 'false');
             btn.addEventListener('click', function() {
                 var token = 'topic:' + v;
                 var i = state.topics.indexOf(v);
@@ -347,11 +352,13 @@ document.addEventListener('DOMContentLoaded', function() {
                     state.topics.push(v);
                     critOrder.push(token);
                     btn.classList.add('active');
+                    btn.setAttribute('aria-pressed', 'true');
                 } else {
                     state.topics.splice(i, 1);
                     var ci = critOrder.indexOf(token);
                     if (ci !== -1) { critOrder.splice(ci, 1); }
                     btn.classList.remove('active');
+                    btn.setAttribute('aria-pressed', 'false');
                 }
                 applyFilters();
             });
@@ -363,8 +370,11 @@ document.addEventListener('DOMContentLoaded', function() {
             if (names.length === 0) { return; }
             var group = document.createElement('div');
             group.className = 'ctl-res-topic-group';
+            group.setAttribute('role', 'group');
+            group.setAttribute('aria-label', heading);
             var h = document.createElement('span');
             h.className = 'ctl-res-topic-group-heading';
+            h.setAttribute('aria-hidden', 'true');
             h.textContent = heading;
             group.appendChild(h);
             names.forEach(function(v) { group.appendChild(makeTopicPill(v)); });
@@ -394,24 +404,24 @@ document.addEventListener('DOMContentLoaded', function() {
     //      combination with the current selections has zero exact matches ----
     function updateDimming() {
         radioEntries.forEach(function(e) {
-            if (e.value === '') { e.labelEl.classList.remove('ctl-res-dimmed'); return; }
+            if (e.value === '') { setDimmed(e.labelEl, false); return; }
             var fmt = (e.dim === 'format') ? e.value : state.format;
             var mod = (e.dim === 'modality') ? e.value : state.modality;
             var ok = existsFullMatch(fmt, mod, state.topics);
-            e.labelEl.classList.toggle('ctl-res-dimmed', !ok);
+            setDimmed(e.labelEl, !ok);
         });
         topicEntries.forEach(function(e) {
             var topics = state.topics;
             if (topics.indexOf(e.value) === -1) { topics = topics.concat([e.value]); }
             var ok = existsFullMatch(state.format, state.modality, topics);
-            e.btn.classList.toggle('ctl-res-dimmed', !ok);
+            setDimmed(e.btn, !ok);
         });
     }
 
     // ---- divider shown between match tiers in partial-fallback mode ----
     var divider = document.createElement('div');
     divider.className = 'col-12 ctl-res-partial-divider';
-    divider.textContent = '\u2193 Partial matches';
+    divider.innerHTML = '<span aria-hidden="true">\u2193</span> Partial matches';
 
     // ---- filtering with partial-match fallback ----
     function applyFilters() {
@@ -473,20 +483,24 @@ document.addEventListener('DOMContentLoaded', function() {
         } else if (partials.length > 0) {
             countEl.textContent = 'No exact matches for this combination \u2014 showing ' + partials.length + ' closest matches';
         } else {
-            countEl.textContent = '';
+            countEl.textContent = 'No resources match your filters.';
         }
 
         updateDimming();
     }
 
-    // ---- clear all ----
+    // ---- clear all: the button hides itself, so focus returns to the search box ----
     document.getElementById('ctlResClear').addEventListener('click', function() {
         state = { format: '', modality: '', topics: [], search: '' };
         critOrder = [];
         searchBox.value = '';
         radioEntries.forEach(function(e) { e.input.checked = (e.value === ''); });
-        topicEntries.forEach(function(e) { e.btn.classList.remove('active'); });
+        topicEntries.forEach(function(e) {
+            e.btn.classList.remove('active');
+            e.btn.setAttribute('aria-pressed', 'false');
+        });
         applyFilters();
+        searchBox.focus();
     });
 
     applyFilters();

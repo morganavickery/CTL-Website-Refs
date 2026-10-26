@@ -1,9 +1,8 @@
 ## ============================================================
-## Resources > Instructional Design Resources — single CtlInstructionalResource detail page.
-## dotCMS widget variable: CtlWidgetInstDetail
-## Matches the URL slug (last path segment) against urlTitle via pull-all +
-## Velocity-side filter (no native urlMapPattern field on this content type).
-## URL Map Pattern: /centers/ctl/resources/instructional-design-resources/{urlTitle}
+## Instructional resource detail page. Shows one instructional resource,
+## matched to the last part of the URL
+## (/centers/ctl/resources/instructional-design-resources/{urlTitle}),
+## along with its tags, body content, and related resources.
 ## ============================================================
 
 #set($forwardUri = $request.getAttribute("javax.servlet.forward.request_uri"))
@@ -21,7 +20,7 @@
 
 #if($slug == "" || $slug == "instructional-design-resources" || $slug == "resources" || $slug == "instructional-resource-detail" || $slug == "index" || $slug == "index.dot")
     <div class="ctl-warn-box">
-        <h4>🛠️ Editor System Template View</h4>
+        <h2 class="h4">🛠️ Editor System Template View</h2>
         <p>No resource slug detected. To preview, publish this page and click a card from the Instructional Design Resources listing.</p>
     </div>
 #else
@@ -62,8 +61,7 @@
         #end
 
         ## --- modality: Checkbox field -> selectedValues, mapped to display labels ---
-        ## All 3 possible modality values (inperson/async/sync) selected at once collapses
-        ## to a single "All Modalities" tag instead of listing all 3 redundantly.
+        ## All three modalities selected shows a single "All Modalities" tag.
         #set($modStr = "")
         #set($modCount = 0)
         #if($item.modality && $item.modality.selectedValues && $item.modality.selectedValues.size() > 0)
@@ -82,10 +80,8 @@
         #end
         #set($modAllSelected = $modCount >= 3)
 
-        ## --- body/citations: an H1 in WYSIWYG content would clash with the page's own H1,
-        ## so if content starts at H1, bump every heading down one level (H1->H2 ... H5->H6)
-        ## to preserve its internal hierarchy instead of flattening it. Runs deepest-level-first
-        ## so a freshly-bumped tag can't get caught by a later replacement step. ---
+        ## --- body/citations: if content uses H1s, shift every heading down one
+        ## level so it sits under the page's own title ---
         #set($bodyHtml = "$!item.body")
         #if($bodyHtml != "")
             #if($bodyHtml.toLowerCase().contains("<h1"))
@@ -161,20 +157,18 @@
             #end
         #end
 
-        <!-- .ctl-ir-* tag/chip/byline/related-card/hscroll classes, plus the
-             article-body skimmability classes (.ctl-article-toc, .ctl-req-grid,
-             .ctl-collapse-panel, .ctl-option-grid, etc.) used inside the `body`
-             field below, are defined in the shared stylesheet
-             (styles/ctl-widgets.css). -->
+        <!-- Styles for this page live in the shared stylesheet (styles/ctl-widgets.css). -->
 
         <article class="ctl-detail-article" data-resource-title="$item.resourceTitle">
 
             #if("$!item.thumbnail.fileName" != "")
-                <img src="$item.thumbnail.path$item.thumbnail.fileName" alt="$item.resourceTitle" class="ctl-detail-thumb" />
+                ## Thumbnail is decorative: the resource title is already the page heading.
+                <img src="$item.thumbnail.path$item.thumbnail.fileName" alt="" class="ctl-detail-thumb" />
             #end
 
             #if(!$frameworksList.isEmpty())
                 <div class="ctl-ir-frameworks-row">
+                    <span class="visually-hidden">Frameworks:</span>
                     #foreach($fw in $frameworksList)
                         <span class="ctl-ir-framework-chip">$fw</span>
                     #end
@@ -183,7 +177,7 @@
 
             #if(!$highlightsList.isEmpty())
                 <div class="ctl-ir-highlights">
-                    <h3>Highlights</h3>
+                    <h2 style="font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--ctl-maroon); margin: 0 0 10px; font-weight: 700;">Highlights</h2>
                     <ul>
                         #foreach($h in $highlightsList)
                             <li>$h</li>
@@ -198,30 +192,30 @@
 
             #if("$!item.videoFile.fileName" != "")
                 <div class="ctl-ir-video-wrap">
-                    <video controls class="ctl-ir-video" src="$item.videoFile.path$item.videoFile.fileName"></video>
+                    <video controls class="ctl-ir-video" src="$item.videoFile.path$item.videoFile.fileName" aria-label="Video: $!item.resourceTitle"></video>
                 </div>
             #end
             #if($embedSrc != "")
                 <div class="ctl-ir-embed-wrap">
-                    <iframe src="$embedSrc" class="ctl-ir-embed-frame" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    <iframe src="$embedSrc" title="Embedded video: $!item.resourceTitle" class="ctl-ir-embed-frame" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
                 </div>
             #end
 
             #if($item.downloadableAttachments && $item.downloadableAttachments.size() > 0)
                 <div class="ctl-section-divider">
-                    <h3 class="ctl-subheading">Downloads</h3>
+                    <h2 class="ctl-subheading">Downloads</h2>
                     <div class="ctl-downloads-list">
                         #foreach($file in $item.downloadableAttachments)
                             #if("$!file.ctlAttachmentfile.fileName" != "")
-                                <a href="$file.ctlAttachmentfile.path$file.ctlAttachmentfile.fileName" target="_blank" rel="noopener" class="btn btn-default ctl-download-btn" aria-label="Download $file.ctlAttachmentlabel (opens in new tab)">
+                                <a href="$file.ctlAttachmentfile.path$file.ctlAttachmentfile.fileName" target="_blank" rel="noopener" class="btn btn-default ctl-download-btn">
                                     <div class="ctl-download-icon-wrap">
                                         <div class="ctl-download-icon-inner">
-                                            <i class="bi bi-file-earmark-pdf ctl-download-icon"></i>
+                                            <i class="bi bi-file-earmark-pdf ctl-download-icon" aria-hidden="true"></i>
                                         </div>
                                     </div>
                                     <div class="ctl-download-info">
-                                        <span class="ctl-download-label">$file.ctlAttachmentlabel</span>
-                                        <i class="bi bi-download ctl-download-chevron"></i>
+                                        <span class="ctl-download-label"><span class="visually-hidden">Download </span>$file.ctlAttachmentlabel<span class="visually-hidden ctl-download-sr"> (opens in new tab)</span></span>
+                                        <i class="bi bi-download ctl-download-chevron" aria-hidden="true"></i>
                                     </div>
                                 </a>
                             #end
@@ -232,7 +226,7 @@
 
             #if($citationsHtml != "")
                 <div class="ctl-section-divider ctl-section-divider-sm">
-                    <h3 class="ctl-subheading ctl-subheading-sm">Citations &amp; Further Reading</h3>
+                    <h2 class="ctl-subheading ctl-subheading-sm">Citations &amp; Further Reading</h2>
                     <div class="ctl-ir-citations-body">$citationsHtml</div>
                 </div>
             #end
@@ -247,6 +241,7 @@
                     #end
                     #if($fmtStr != "" || $modStr != "")
                         <div class="ctl-ir-tags-row">
+                            <span class="visually-hidden">Format and modality:</span>
                             #foreach($f in $fmtStr.split("\|"))
                                 #if($f != "")<span class="ctl-ir-tag">$f</span>#end
                             #end
@@ -260,7 +255,7 @@
                         </div>
                     #end
                     #if(!$topicsList.isEmpty())
-                        <h3 class="ctl-ir-topics-heading">Topics</h3>
+                        <h2 class="ctl-ir-topics-heading">Topics</h2>
                         #foreach($tp in $topicsList)
                             <span class="ctl-ir-topic-chip">$tp</span>
                         #end
@@ -270,15 +265,15 @@
 
             #if($item.relatedInstructionalResources && $item.relatedInstructionalResources.size() > 0)
                 <div class="ctl-section-divider">
-                    <h3 class="ctl-subheading">Related Resources</h3>
+                    <h2 class="ctl-subheading">Related Resources</h2>
                     <div class="ctl-ir-hscroll">
                         #foreach($rel in $item.relatedInstructionalResources)
                             <div class="ctl-ir-hscroll-item">
                                 <div class="card h-100 ctl-ir-related-card ctl-hover-lift">
                                     <div class="card-body">
-                                        <h4 class="h6 card-title">
+                                        <h3 class="h6 card-title">
                                             <a href="/centers/ctl/resources/instructional-design-resources/$!rel.urlTitle" class="stretched-link">$!rel.resourceTitle</a>
-                                        </h4>
+                                        </h3>
                                         #if("$!rel.shortDescription" != "")
                                             <p class="card-text small">$rel.shortDescription</p>
                                         #end
@@ -292,7 +287,7 @@
 
             #if($item.relatedEvents && $item.relatedEvents.size() > 0)
                 <div class="ctl-section-divider">
-                    <h3 class="ctl-subheading">Related Events &amp; Opportunities</h3>
+                    <h2 class="ctl-subheading">Related Events &amp; Opportunities</h2>
                     <ul class="ctl-ir-related-list">
                         #foreach($rel in $item.relatedEvents)
                             <li><a href="/centers/ctl/activities/$!rel.urlMapPattern">$!rel.title</a></li>
@@ -302,7 +297,7 @@
             #end
 
             <p class="ctl-detail-back-link">
-                <a href="/centers/ctl/resources/instructional-design-resources" class="ctl-link-inherit">&larr; Back to Instructional Design Resources</a>
+                <a href="/centers/ctl/resources/instructional-design-resources" class="ctl-link-inherit"><span aria-hidden="true">&larr;</span> Back to Instructional Design Resources</a>
             </p>
 
         </article>
@@ -319,9 +314,7 @@
 #if($matchList.size() > 0)
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    ## Read the title from a data attribute on <article> rather than embedding it
-    ## in a JS string literal -- an apostrophe in the title would otherwise break
-    ## out of the string and throw, silently killing this whole script block.
+    ## Title is read from a data attribute so apostrophes can't break the script.
     var resourceTitle = document.querySelector('article[data-resource-title]');
     resourceTitle = resourceTitle ? resourceTitle.getAttribute('data-resource-title') : '';
 
@@ -332,6 +325,17 @@ document.addEventListener('DOMContentLoaded', function() {
     if (resourceTitle) {
         document.title = resourceTitle;
     }
+
+    // Download links announce their file type (from the file extension) for screen readers.
+    document.querySelectorAll('.ctl-download-btn').forEach(function(a) {
+        var sr = a.querySelector('.ctl-download-sr');
+        var path = (a.getAttribute('href') || '').split('?')[0];
+        var dot = path.lastIndexOf('.');
+        var ext = dot !== -1 ? path.substring(dot + 1).toUpperCase() : '';
+        if (sr && ext && ext.length <= 5 && ext.indexOf('/') === -1) {
+            sr.textContent = ' (' + ext + ' file, opens in new tab)';
+        }
+    });
 
     var crumbs = document.querySelectorAll('ol.breadcrumb li.breadcrumb-item');
     if (crumbs.length >= 2) {
