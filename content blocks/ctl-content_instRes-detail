@@ -1,7 +1,7 @@
 ## ============================================================
 ## Instructional resource detail page. Shows one instructional resource,
 ## matched to the last part of the URL
-## (/centers/ctl/resources/instructional-design-resources/{urlTitle}),
+## (/centers/ctl/resources/instruction/{urlTitle}),
 ## along with its tags, body content, and related resources.
 ## ============================================================
 
@@ -18,7 +18,7 @@
 
 #set($matchList = [])
 
-#if($slug == "" || $slug == "instructional-design-resources" || $slug == "resources" || $slug == "instructional-resource-detail" || $slug == "index" || $slug == "index.dot")
+#if($slug == "" || $slug == "instruction" ||$slug == "resources" || $slug == "instructional-resource-detail" || $slug == "index" || $slug == "index.dot")
     <div class="ctl-warn-box">
         <h2 class="h4">🛠️ Editor System Template View</h2>
         <p>No resource slug detected. To preview, publish this page and click a card from the Instructional Design Resources listing.</p>
@@ -80,7 +80,7 @@
         #end
         #set($modAllSelected = $modCount >= 3)
 
-        ## --- body/citations: if content uses H1s, shift every heading down one
+        ## --- body: if content uses H1s, shift every heading down one
         ## level so it sits under the page's own title ---
         #set($bodyHtml = "$!item.body")
         #if($bodyHtml != "")
@@ -98,9 +98,12 @@
             #end
         #end
 
+        ## --- citations: subheadings sit under the section's own h2, so whatever
+        ## top level the editor used becomes h3 (h1 shifts two levels, h2 one) ---
         #set($citationsHtml = "$!item.citations")
-        #if($citationsHtml != "")
-            #if($citationsHtml.toLowerCase().contains("<h1"))
+        #foreach($pass in [1..2])
+            #set($citeLower = $citationsHtml.toLowerCase())
+            #if($citeLower.contains("<h1") || $citeLower.contains("<h2"))
                 #set($citationsHtml = $citationsHtml.replaceAll("(?i)<h5([^>]*)>", "<h6$1>"))
                 #set($citationsHtml = $citationsHtml.replaceAll("(?i)</h5>", "</h6>"))
                 #set($citationsHtml = $citationsHtml.replaceAll("(?i)<h4([^>]*)>", "<h5$1>"))
@@ -207,10 +210,18 @@
                     <div class="ctl-downloads-list">
                         #foreach($file in $item.downloadableAttachments)
                             #if("$!file.ctlAttachmentfile.fileName" != "")
+                                #set($fileNameLower = $file.ctlAttachmentfile.fileName.toLowerCase())
+                                #if($fileNameLower.endsWith(".pptx") || $fileNameLower.endsWith(".ppt"))
+                                    #set($fileIcon = "bi-file-earmark-slides")
+                                #elseif($fileNameLower.endsWith(".docx") || $fileNameLower.endsWith(".doc"))
+                                    #set($fileIcon = "bi-file-earmark-word")
+                                #else
+                                    #set($fileIcon = "bi-file-earmark-pdf")
+                                #end
                                 <a href="$file.ctlAttachmentfile.path$file.ctlAttachmentfile.fileName" target="_blank" rel="noopener" class="btn btn-default ctl-download-btn">
                                     <div class="ctl-download-icon-wrap">
                                         <div class="ctl-download-icon-inner">
-                                            <i class="bi bi-file-earmark-pdf ctl-download-icon" aria-hidden="true"></i>
+                                            <i class="bi $fileIcon ctl-download-icon" aria-hidden="true"></i>
                                         </div>
                                     </div>
                                     <div class="ctl-download-info">
@@ -225,10 +236,10 @@
             #end
 
             #if($citationsHtml != "")
-                <div class="ctl-section-divider ctl-section-divider-sm">
-                    <h2 class="ctl-subheading ctl-subheading-sm">Citations &amp; Further Reading</h2>
+                <section class="ctl-ir-citations" aria-labelledby="ctl-ir-citations-heading">
+                    <h2 id="ctl-ir-citations-heading" class="ctl-ir-citations-heading">Citations &amp; Further Reading</h2>
                     <div class="ctl-ir-citations-body">$citationsHtml</div>
-                </div>
+                </section>
             #end
 
             #if($fmtStr != "" || $modStr != "" || "$!item.author" != "" || !$topicsList.isEmpty())
@@ -263,41 +274,109 @@
                 </div>
             #end
 
-            #if($item.relatedInstructionalResources && $item.relatedInstructionalResources.size() > 0)
+            ## --- Related row: related resources, events/opportunities, and tech
+            ## support articles together in one scrolling row of small cards.
+            ## Same markup as the Related row in ctl-content_activity-detail.html. ---
+            #set($relResources = [])
+            #set($relActivities = [])
+            #set($relTech = [])
+            #if($item.relatedInstructionalResources)#set($relResources = $item.relatedInstructionalResources)#end
+            #if($item.relatedEvents)#set($relActivities = $item.relatedEvents)#end
+            #if($item.relatedTechSupport)#set($relTech = $item.relatedTechSupport)#end
+            #set($relCount = $relResources.size() + $relActivities.size() + $relTech.size())
+            #if($EDIT_MODE)
+                <!-- DEBUG related: $relResources.size() resource(s), $relActivities.size() activity(ies), $relTech.size() tech support -->
+            #end
+            #if($relCount > 0)
+                ## Type label lookups (list lookups, not a chained condition: firewall)
+                #set($relAwardCats = ["Award"])
+                #set($relGrantCats = ["Grant", "Fellowship", "Teaching Grant", "Research Grant"])
                 <div class="ctl-section-divider">
-                    <h2 class="ctl-subheading">Related Resources</h2>
-                    <div class="ctl-ir-hscroll">
-                        #foreach($rel in $item.relatedInstructionalResources)
-                            <div class="ctl-ir-hscroll-item">
-                                <div class="card h-100 ctl-ir-related-card ctl-hover-lift">
-                                    <div class="card-body">
-                                        <h3 class="h6 card-title">
-                                            <a href="/centers/ctl/resources/instructional-design-resources/$!rel.urlTitle" class="stretched-link">$!rel.resourceTitle</a>
-                                        </h3>
-                                        #if("$!rel.shortDescription" != "")
-                                            <p class="card-text small">$rel.shortDescription</p>
-                                        #end
+                    <h2 class="ctl-subheading" id="ctl-related-heading">Related Resources &amp; Activities</h2>
+                    <div class="ctl-hscroll-wrap ctl-hscroll--mini">
+                        <button type="button" class="ctl-hscroll-btn ctl-hscroll-prev" aria-label="Scroll related items left" aria-controls="ctlRelatedList"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+                        <button type="button" class="ctl-hscroll-btn ctl-hscroll-next" aria-label="Scroll related items right" aria-controls="ctlRelatedList"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+                        <div class="ctl-hscroll" id="ctlRelatedList" role="list" aria-labelledby="ctl-related-heading">
+                            #foreach($rel in $relResources)
+                                <div class="ctl-hscroll-item" role="listitem">
+                                    <div class="card h-100 ctl-ir-related-card">
+                                        <div class="card-body">
+                                            <span class="ctl-related-type"><i class="bi bi-journal-text" aria-hidden="true"></i> Resource</span>
+                                            <h3 class="h6 card-title">
+                                                <a href="/centers/ctl/resources/instruction/$!rel.urlTitle" class="stretched-link">$!rel.resourceTitle</a>
+                                            </h3>
+                                            #if("$!rel.shortDescription" != "")
+                                                <p class="card-text small ctl-related-desc">$rel.shortDescription</p>
+                                            #end
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        #end
+                            #end
+                            #foreach($rel in $relActivities)
+                                #set($relIsOpp = $rel.isOpportunity.selectedValues.contains("true"))
+                                #set($relHasAward = false)
+                                #set($relHasGrant = false)
+                                #if($rel.categories)
+                                    #foreach($cat in $rel.categories)
+                                        #set($catName = "$!cat.categoryName")
+                                        #if($relAwardCats.contains($catName))
+                                            #set($relHasAward = true)
+                                        #elseif($relGrantCats.contains($catName))
+                                            #set($relHasGrant = true)
+                                        #end
+                                    #end
+                                #end
+                                #set($relLabel = "Event")
+                                #set($relIcon = "bi-calendar-event")
+                                #if($relIsOpp && $relHasAward)
+                                    #set($relLabel = "Award")
+                                    #set($relIcon = "bi-award")
+                                #elseif($relIsOpp && $relHasGrant)
+                                    #set($relLabel = "Grant / Funding")
+                                    #set($relIcon = "bi-cash-coin")
+                                #elseif($relIsOpp)
+                                    #set($relLabel = "Program / Community")
+                                    #set($relIcon = "bi-people")
+                                #end
+                                <div class="ctl-hscroll-item" role="listitem">
+                                    <div class="card h-100 ctl-ir-related-card">
+                                        <div class="card-body">
+                                            <span class="ctl-related-type"><i class="bi $relIcon" aria-hidden="true"></i> $relLabel</span>
+                                            <h3 class="h6 card-title">
+                                                <a href="/centers/ctl/activities/$!rel.urlMapPattern" class="stretched-link">$!rel.title</a>
+                                            </h3>
+                                            #if("$!rel.eventStartDate" != "")
+                                                <p class="ctl-related-meta"><span class="visually-hidden">Date: </span>$date.format('MMM d, yyyy', $rel.eventStartDate)</p>
+                                            #end
+                                            #if("$!rel.shortDescription" != "")
+                                                <p class="card-text small ctl-related-desc">$rel.shortDescription</p>
+                                            #end
+                                        </div>
+                                    </div>
+                                </div>
+                            #end
+                            #foreach($rel in $relTech)
+                                <div class="ctl-hscroll-item" role="listitem">
+                                    <div class="card h-100 ctl-ir-related-card">
+                                        <div class="card-body">
+                                            <span class="ctl-related-type"><i class="bi bi-laptop" aria-hidden="true"></i> Tech Support</span>
+                                            <h3 class="h6 card-title">
+                                                <a href="$!rel.knowledgeBaseUrl" target="_blank" rel="noopener" class="stretched-link">$!rel.articleTitle<span class="visually-hidden"> (opens in new tab)</span> <i class="bi bi-box-arrow-up-right ctl-related-ext" aria-hidden="true"></i></a>
+                                            </h3>
+                                            #if("$!rel.shortDescription" != "")
+                                                <p class="card-text small ctl-related-desc">$rel.shortDescription</p>
+                                            #end
+                                        </div>
+                                    </div>
+                                </div>
+                            #end
+                        </div>
                     </div>
                 </div>
             #end
 
-            #if($item.relatedEvents && $item.relatedEvents.size() > 0)
-                <div class="ctl-section-divider">
-                    <h2 class="ctl-subheading">Related Events &amp; Opportunities</h2>
-                    <ul class="ctl-ir-related-list">
-                        #foreach($rel in $item.relatedEvents)
-                            <li><a href="/centers/ctl/activities/$!rel.urlMapPattern">$!rel.title</a></li>
-                        #end
-                    </ul>
-                </div>
-            #end
-
             <p class="ctl-detail-back-link">
-                <a href="/centers/ctl/resources/instructional-design-resources" class="ctl-link-inherit"><span aria-hidden="true">&larr;</span> Back to Instructional Design Resources</a>
+                <a href="/centers/ctl/resources/instruction" class="ctl-link-inherit"><span aria-hidden="true">&larr;</span> Back to Instructional Design Resources</a>
             </p>
 
         </article>
@@ -306,7 +385,7 @@
         <div class="ctl-empty-state">
             <h2>Not Found</h2>
             <p>Sorry, this resource could not be found or may have been removed.</p>
-            <a href="/centers/ctl/resources/instructional-design-resources" class="ctl-link-inherit">Return to Instructional Design Resources</a>
+            <a href="/centers/ctl/resources/instruction" class="ctl-link-inherit">Return to Instructional Design Resources</a>
         </div>
     #end
 #end
@@ -337,6 +416,207 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
+    // "On This Page" table of contents, built from the body's headings and
+    // placed beside Highlights (or above the body). Lists the body's top heading level (usually h2)
+    // with the next level nested under it, then the page's own sections
+    // (Downloads, Citations, Related Resources, Related Events).
+    // Skipped when the body already carries its own .ctl-article-toc or has
+    // fewer than two top-level headings.
+    var body = document.querySelector('.ctl-ir-body');
+    if (body && !body.querySelector('.ctl-article-toc')) {
+        var heads = body.querySelectorAll('h2, h3, h4');
+        var topLevel = 9;
+        heads.forEach(function(h) {
+            topLevel = Math.min(topLevel, parseInt(h.tagName.charAt(1), 10));
+        });
+        var tops = body.querySelectorAll('h' + topLevel);
+        if (tops.length >= 2) {
+            var usedIds = {};
+            var idFor = function(h) {
+                if (h.id) { return h.id; }
+                var base = 'sec-' + (h.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'section');
+                var id = base;
+                var n = 2;
+                while (usedIds[id] || document.getElementById(id)) { id = base + '-' + n; n++; }
+                usedIds[id] = true;
+                h.id = id;
+                return id;
+            };
+            var makeItem = function(h) {
+                var li = document.createElement('li');
+                var a = document.createElement('a');
+                a.href = '#' + idFor(h);
+                a.textContent = h.textContent.trim();
+                li.appendChild(a);
+                return li;
+            };
+            var nav = document.createElement('nav');
+            nav.className = 'ctl-article-toc ctl-article-toc--auto';
+            nav.setAttribute('aria-label', 'On this page');
+            nav.innerHTML = '<details><summary class="ctl-article-toc-summary"><span class="ctl-article-toc-label">On This Page</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary></details>';
+            var details = nav.querySelector('details');
+            var summary = nav.querySelector('summary');
+            var list = document.createElement('ul');
+            var current = null;
+            var nested = false;
+            heads.forEach(function(h) {
+                var level = parseInt(h.tagName.charAt(1), 10);
+                if (level === topLevel) {
+                    current = makeItem(h);
+                    list.appendChild(current);
+                } else if (level === topLevel + 1 && current) {
+                    var sub = current.querySelector('ul');
+                    if (!sub) { sub = document.createElement('ul'); current.appendChild(sub); }
+                    sub.appendChild(makeItem(h));
+                    nested = true;
+                }
+            });
+            document.querySelectorAll('.ctl-detail-article > .ctl-section-divider > h2.ctl-subheading, .ctl-ir-citations-heading').forEach(function(h) {
+                list.appendChild(makeItem(h));
+            });
+            if (nested) { nav.classList.add('ctl-article-toc--nested'); }
+            details.appendChild(list);
+
+            // With Highlights on the page, the toc sits beside them (a 2-column
+            // row on desktop, stacked on mobile); otherwise it goes above the body.
+            var highlights = document.querySelector('.ctl-detail-article > .ctl-ir-highlights');
+            if (highlights) {
+                var intro = document.createElement('div');
+                intro.className = 'ctl-ir-intro';
+                highlights.parentNode.insertBefore(intro, highlights);
+                intro.appendChild(highlights);
+                intro.appendChild(nav);
+            } else {
+                body.parentNode.insertBefore(nav, body);
+            }
+
+            // Always open on desktop; collapsed (tap to expand) on mobile.
+            var wide = window.matchMedia('(min-width: 768px)');
+            var syncToc = function() {
+                details.open = wide.matches;
+                summary.tabIndex = wide.matches ? -1 : 0;
+            };
+            syncToc();
+            wide.addEventListener('change', syncToc);
+
+            // Desktop intro row: the Highlights list and the toc list are each
+            // capped at a max height (--ctl-ir-clamp-max); a list that runs
+            // past it is clipped with an Expand/Collapse button under it.
+            if (highlights) {
+                var clampSyncs = [];
+                [[highlights.querySelector('ul'), 'ctl-ir-highlights-list'], [list, 'ctl-ir-toc-list']].forEach(function(pair) {
+                    var region = pair[0];
+                    if (!region) { return; }
+                    region.id = region.id || pair[1];
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'ctl-ir-clamp-btn';
+                    btn.setAttribute('aria-controls', region.id);
+                    btn.hidden = true;
+                    region.parentNode.insertBefore(btn, region.nextSibling);
+                    var expanded = false;
+                    var setOpen = function(open) {
+                        expanded = open;
+                        region.classList.toggle('is-clamped', !open);
+                        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                        btn.innerHTML = (open ? 'Collapse' : 'Expand') + ' <i class="bi bi-chevron-' + (open ? 'up' : 'down') + '" aria-hidden="true"></i>';
+                    };
+                    btn.addEventListener('click', function() { setOpen(!expanded); });
+                    // Tabbing into a clipped link opens the box so focus stays visible.
+                    region.addEventListener('focusin', function() {
+                        if (!btn.hidden) { setOpen(true); }
+                    });
+                    clampSyncs.push(function() {
+                        if (!wide.matches) {
+                            expanded = false;
+                            region.classList.remove('is-clamped');
+                            btn.hidden = true;
+                            return;
+                        }
+                        if (expanded) { return; }
+                        setOpen(false);
+                        btn.hidden = region.scrollHeight <= region.clientHeight + 1;
+                        if (btn.hidden) { region.classList.remove('is-clamped'); }
+                    });
+                });
+                var syncClamps = function() {
+                    clampSyncs.forEach(function(fn) { fn(); });
+                };
+                var clampFrame = null;
+                var queueClamps = function() {
+                    if (clampFrame) { return; }
+                    clampFrame = window.requestAnimationFrame(function() {
+                        clampFrame = null;
+                        syncClamps();
+                    });
+                };
+                syncClamps();
+                wide.addEventListener('change', syncClamps);
+                window.addEventListener('resize', queueClamps);
+                window.addEventListener('load', syncClamps);
+            }
+        }
+    }
+
+    // Related row: arrow buttons scroll it (skipping buttons another block
+    // already bound) and hide when every card already fits.
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('.ctl-hscroll-btn').forEach(function(btn) {
+        if (btn.dataset.ctlHscrollBound) { return; }
+        btn.dataset.ctlHscrollBound = '1';
+        btn.addEventListener('click', function() {
+            var wrap = btn.closest('.ctl-hscroll-wrap');
+            var scroller = wrap ? wrap.querySelector('.ctl-hscroll') : null;
+            if (!scroller) { return; }
+            var dir = btn.classList.contains('ctl-hscroll-next') ? 1 : -1;
+            scroller.scrollBy({ left: scroller.clientWidth * 0.9 * dir, behavior: (reduceMotion ? 'auto' : 'smooth') });
+        });
+    });
+    var syncRelatedArrows = function() {
+        document.querySelectorAll('.ctl-hscroll--mini').forEach(function(wrap) {
+            var scroller = wrap.querySelector('.ctl-hscroll');
+            var fits = scroller ? scroller.scrollWidth <= scroller.clientWidth + 1 : true;
+            wrap.classList.toggle('ctl-hscroll--fits', fits);
+        });
+    };
+    syncRelatedArrows();
+    window.addEventListener('resize', syncRelatedArrows);
+
+    // Citation access links: a link written [<a>Open Access</a>] or
+    // <a>[Open Access]</a> loses its brackets and becomes a small button
+    // that opens in a new tab. Brackets are found in the nearest non-blank
+    // text on either side, so they still match when Word-pasted markup wraps
+    // them in their own <span>.
+    function citeAdjacentText(a, forward) {
+        var walker = document.createTreeWalker(a.closest('.ctl-ir-citations-body'), NodeFilter.SHOW_TEXT);
+        walker.currentNode = a;
+        var node = forward ? walker.nextNode() : walker.previousNode();
+        while (node && (a.contains(node) || node.nodeValue.trim() === '')) {
+            node = forward ? walker.nextNode() : walker.previousNode();
+        }
+        return node;
+    }
+    document.querySelectorAll('.ctl-ir-citations-body a').forEach(function(a) {
+        var text = a.textContent.trim();
+        var prev = citeAdjacentText(a, false);
+        var next = citeAdjacentText(a, true);
+        var opens = prev ? /\[\s*$/.test(prev.nodeValue) : false;
+        var closes = next ? /^\s*\]/.test(next.nodeValue) : false;
+        if (opens && closes) {
+            prev.nodeValue = prev.nodeValue.replace(/\[\s*$/, ' ');
+            next.nodeValue = next.nodeValue.replace(/^\s*\]/, '');
+        } else if (/^\[[^\[\]]+\]$/.test(text)) {
+            text = text.slice(1, -1).trim();
+        } else {
+            return;
+        }
+        a.textContent = text;
+        a.classList.add('ctl-cite-btn');
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+        a.insertAdjacentHTML('beforeend', '<span class="visually-hidden"> (opens in new tab)</span><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>');
+    });
+
     var crumbs = document.querySelectorAll('ol.breadcrumb li.breadcrumb-item');
     if (crumbs.length >= 2) {
         var parentCrumb = crumbs[crumbs.length - 2];
@@ -344,7 +624,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         var parentLink = parentCrumb.querySelector('a');
         if (parentLink) {
-            parentLink.setAttribute('href', '/centers/ctl/resources/instructional-design-resources');
+            parentLink.setAttribute('href', '/centers/ctl/resources/instruction');
             parentLink.textContent = 'Instructional Design Resources';
         } else {
             parentCrumb.textContent = 'Instructional Design Resources';

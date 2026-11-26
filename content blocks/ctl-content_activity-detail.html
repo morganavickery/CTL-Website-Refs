@@ -3,7 +3,7 @@
 ## Shows one CtlActivity record, matched to the last part of the URL
 ## (/centers/ctl/activities/{slug}): title, date/time/location, the
 ## Register/Apply box with Add to Calendar, conference sessions (if any),
-## description, and contact info. The breadcrumb and "Back to" link point
+## description, contact info, and related resources. The breadcrumb and "Back to" link point
 ## to the listing page the activity belongs to (Events, Awards, Grants &
 ## Funding, or Programs & Communities).
 ## ============================================================
@@ -574,6 +574,56 @@ END:VCALENDAR")
                 </dl>
             #end
 
+            ## ---- 7. Related resources ----
+            ## CtlActivity has no related-content fields of its own; this finds
+            ## every reviewed instructional resource whose Related Events field
+            ## lists this activity, and shows them as a scrolling row of small
+            ## cards (same markup as the Related row in ctl-content_instRes-detail).
+            #set($relResources = [])
+            #set($irAll = $dotcontent.pull("+contentType:CtlInstructionalResource +languageId:1 +live:true +deleted:false", 500, "score"))
+            #foreach($ir in $irAll)
+                #if("$!ir.reviewedBy" != "" && $ir.relatedEvents)
+                    #set($relHit = false)
+                    #foreach($ev in $ir.relatedEvents)
+                        #if("$!ev.identifier" == "$item.identifier")
+                            #set($relHit = true)
+                        #end
+                    #end
+                    #if($relHit)
+                        #set($dummy = $relResources.add($ir))
+                    #end
+                #end
+            #end
+            #if($EDIT_MODE)
+                <!-- DEBUG related: $irAll.size() resource(s) pulled, $relResources.size() link to this activity -->
+            #end
+            #if($relResources.size() > 0)
+                <div class="ctl-section-divider">
+                    <h3 class="ctl-subheading" id="ctl-related-heading">Related Resources</h3>
+                    <div class="ctl-hscroll-wrap ctl-hscroll--mini">
+                        <button type="button" class="ctl-hscroll-btn ctl-hscroll-prev" aria-label="Scroll related resources left" aria-controls="ctlRelatedList"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+                        <button type="button" class="ctl-hscroll-btn ctl-hscroll-next" aria-label="Scroll related resources right" aria-controls="ctlRelatedList"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+                        <div class="ctl-hscroll" id="ctlRelatedList" role="list" aria-labelledby="ctl-related-heading">
+                            #foreach($rel in $relResources)
+                                <div class="ctl-hscroll-item" role="listitem">
+                                    <div class="card h-100 ctl-ir-related-card">
+                                        <div class="card-body">
+                                            <span class="ctl-related-type"><i class="bi bi-journal-text" aria-hidden="true"></i> Resource</span>
+                                            <h4 class="h6 card-title">
+                                                <a href="/centers/ctl/resources/instruction/$!rel.urlTitle" class="stretched-link">$!rel.resourceTitle</a>
+                                            </h4>
+                                            #if("$!rel.shortDescription" != "")
+                                                <p class="card-text small ctl-related-desc">$rel.shortDescription</p>
+                                            #end
+                                        </div>
+                                    </div>
+                                </div>
+                            #end
+                        </div>
+                    </div>
+                </div>
+            #end
+
             <p class="ctl-detail-back-link">
                 <a href="$parentUrl" class="ctl-link-inherit"><span aria-hidden="true">&larr;</span> Back to $parentLabel</a>
             </p>
@@ -637,5 +687,31 @@ document.addEventListener('DOMContentLoaded', function() {
             if (body) { body.hidden = expanded; }
         });
     });
+});
+
+/* Related row: arrow buttons scroll it (skipping buttons another block
+   already bound) and hide when every card already fits. */
+document.addEventListener('DOMContentLoaded', function() {
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('.ctl-hscroll-btn').forEach(function(btn) {
+        if (btn.dataset.ctlHscrollBound) { return; }
+        btn.dataset.ctlHscrollBound = '1';
+        btn.addEventListener('click', function() {
+            var wrap = btn.closest('.ctl-hscroll-wrap');
+            var scroller = wrap ? wrap.querySelector('.ctl-hscroll') : null;
+            if (!scroller) { return; }
+            var dir = btn.classList.contains('ctl-hscroll-next') ? 1 : -1;
+            scroller.scrollBy({ left: scroller.clientWidth * 0.9 * dir, behavior: (reduceMotion ? 'auto' : 'smooth') });
+        });
+    });
+    var syncRelatedArrows = function() {
+        document.querySelectorAll('.ctl-hscroll--mini').forEach(function(wrap) {
+            var scroller = wrap.querySelector('.ctl-hscroll');
+            var fits = scroller ? scroller.scrollWidth <= scroller.clientWidth + 1 : true;
+            wrap.classList.toggle('ctl-hscroll--fits', fits);
+        });
+    };
+    syncRelatedArrows();
+    window.addEventListener('resize', syncRelatedArrows);
 });
 </script>
