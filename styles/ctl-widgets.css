@@ -125,6 +125,44 @@
   margin-bottom: 24px;
 }
 
+/* Responsive tile grid. Fits as many columns as the CONTAINER has room
+   for (each at least --ctl-tile-min wide, never more than
+   --ctl-tile-max-cols), so tiles respond to the real content-column width
+   beside the side nav rather than to the viewport. Drops to one column
+   when the container is narrower than one tile. Component grids below set
+   their own values for the three custom properties.
+   .ctl-tile-grid: generic tile/card grid (nav tiles, resource and tech
+   support cards). --tight: 1rem gap, 2 columns max (filter panels).
+   --2col: 2 columns max. */
+.ctl-tile-grid,
+.ctl-gh-staff-grid,
+.ctl-gh-svc-grid,
+.ctl-past-events-grid,
+.ctl-missed-opps-grid,
+.ctl-req-grid {
+  display: grid;
+  gap: var(--ctl-tile-gap, 1.5rem);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--ctl-tile-min, 16rem), (100% - (var(--ctl-tile-max-cols, 3) - 1) * var(--ctl-tile-gap, 1.5rem)) / var(--ctl-tile-max-cols, 3))), 1fr));
+}
+.ctl-tile-grid > * {
+  min-width: 0;
+}
+.ctl-tile-grid--2col {
+  --ctl-tile-max-cols: 2;
+}
+.ctl-tile-grid--tight {
+  --ctl-tile-gap: 1rem;
+  --ctl-tile-max-cols: 2;
+}
+/* Long unbroken words (URLs, compound titles) wrap inside card titles
+   instead of pushing the card wider than its column. */
+[class*="ctl-"] .card-title,
+.ctl-listing-title,
+.ctl-recipient-name,
+.ctl-recipient-summary {
+  overflow-wrap: break-word;
+}
+
 /* EDIT_MODE-only debug banners — never visible on a live/published page.
    Base class sets shared box metrics; a --info/--warn/--neutral modifier
    sets color; -sm / -compact modifiers tighten size for denser dumps. */
@@ -238,7 +276,9 @@
   justify-content: center;
   gap: 6px;
   min-height: 24px;
-  white-space: nowrap;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
   padding: 6px 16px;
   font-size: 0.8rem;
   font-weight: 700;
@@ -257,13 +297,6 @@
   color: #fff;
   text-decoration: none;
 }
-/* Let long labels wrap instead of overflowing narrow (320px) viewports. */
-@media (max-width: 575px) {
-  .ctl-btn {
-    white-space: normal;
-    text-align: center;
-  }
-}
 
 /* ============================================================
    Status badges — pill/tag labels signaling an item's state
@@ -278,7 +311,7 @@
   font-weight: 700;
   padding: 6px 14px;
   border-radius: 20px;
-  white-space: nowrap;
+  max-width: 100%;
 }
 
 /* Activity Detail only — signup-status pill: "Open" / "Due [date]" /
@@ -411,11 +444,12 @@
 .ctl-listing-card {
   position: relative;
   display: flex;
-  gap: 24px;
-  align-items: flex-start;
+  flex-direction: column;
+  gap: 16px;
+  align-items: stretch;
   border: 1px solid var(--ctl-border);
   border-radius: 8px;
-  padding: 28px;
+  padding: 20px;
   background: #fff;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
@@ -423,7 +457,7 @@
 /* Same border/radius/shadow as .ctl-listing-card above, but for the
    pared-down 2-column-grid cards (Past Events, and the Missed Connections
    sections of the Awards/Grants & Funding/Programs & Communities pages)
-   whose layout differs (column not row, 24px padding not 28px, no gap —
+   whose layout differs (always a column, no gap —
    they space children with margin-bottom instead). border/box-shadow can't
    stay inline once .ctl-hover-lift is applied. Each Opportunities tag-page
    widget (e.g. ctl-content_awards_opportunities.html) pairs this with
@@ -434,7 +468,7 @@
   flex-direction: column;
   border: 1px solid var(--ctl-border);
   border-radius: 8px;
-  padding: 24px;
+  padding: 20px;
   background: #fff;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
@@ -467,38 +501,50 @@
   background: var(--ctl-gray-bg);
 }
 
-/* Stack .ctl-listing-card into a column below 768px. Used by Happening Now, Upcoming
-   Events, and the Awards/Grants & Funding/Programs & Communities active lists.
-   The CtlActivity thumbnail itself (.ctl-listing-thumb-wrap on the active
-   listing cards above, .ctl-listing-compact-thumb on Past Events/Missed
-   Connections) is hidden rather than shown full-width on mobile — a preview
-   image adds little at listing-card size once the layout is this narrow,
-   and dropping it gives the title/meta/description more room. */
-@media (max-width: 767px) {
+/* .ctl-listing-card is a stacked column by default and switches to the
+   thumbnail-left row layout only when its list (.event-listing-group /
+   .opp-listing-group) is at least 40rem wide — a container query, so it
+   follows the content column beside the side nav, not the viewport. Used by
+   Happening Now, Upcoming Events, and the Awards/Grants & Funding/Programs &
+   Communities active lists. The CtlActivity thumbnail
+   (.ctl-listing-thumb-wrap on these cards, .ctl-listing-compact-thumb on
+   Past Events/Missed Connections) is hidden in the stacked layout and in
+   cards under 22rem wide — a preview image adds little at that size and
+   dropping it gives the title/meta/description more room. */
+.event-listing-group,
+.opp-listing-group,
+.ctl-listing-card-compact {
+  container-type: inline-size;
+}
+.ctl-listing-thumb-wrap {
+  display: none;
+}
+@container (min-width: 40rem) {
   .ctl-listing-card {
-    flex-direction: column;
-    gap: 16px;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 24px;
+    padding: 28px;
   }
-  .ctl-listing-thumb-wrap,
+  .ctl-listing-thumb-wrap {
+    display: block;
+  }
+}
+@container (max-width: 22rem) {
   .ctl-listing-compact-thumb {
     display: none;
   }
 }
 
 /* Used on: Events page (Past Events section) and the three Opportunities
-   tag pages' Missed Connections sections — 2-column card grid, collapses
-   to 1 column under 768px. */
+   tag pages' Missed Connections sections — up to 2 columns of cards at
+   least 19rem wide, 1 column in a narrower content area (see
+   .ctl-tile-grid above for the shared grid rule). */
 .ctl-past-events-grid,
 .ctl-missed-opps-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
-}
-@media (max-width: 767px) {
-  .ctl-past-events-grid,
-  .ctl-missed-opps-grid {
-    grid-template-columns: 1fr;
-  }
+  --ctl-tile-min: 19rem;
+  --ctl-tile-max-cols: 2;
+  --ctl-tile-gap: 20px;
 }
 
 /* 2-line text clamp. Used on: the Opportunities tag pages' Missed
@@ -591,7 +637,7 @@
 .ctl-listing-meta-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 6px 14px;
   align-items: center;
   font-size: 0.9rem;
   color: var(--ctl-gray-text);
@@ -629,7 +675,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 20px;
+  gap: 14px 20px;
   flex-wrap: wrap;
 }
 .ctl-listing-desc-block {
@@ -639,12 +685,16 @@
   line-height: 1.4;
   flex: 1;
 }
+/* flex-basis 16rem: when the footer is too narrow for the description and
+   the button side by side, the button wraps to its own line instead of
+   squeezing the description into a sliver. */
 .ctl-listing-desc-inline {
   margin: 0;
   color: #444;
   font-size: 0.95rem;
   line-height: 1.4;
-  flex: 1;
+  flex: 1 1 16rem;
+  min-width: 0;
 }
 .ctl-listing-desc-muted {
   color: var(--ctl-gray-text);
@@ -726,13 +776,17 @@
 }
 
 /* ============================================================
-   Horizontal scroll-snap carousel — Welcome to the CTL homepage only,
-   both the Featured Resources and Upcoming Events & Opportunities
-   carousels. A flex row with scroll-snap, not a Bootstrap .carousel —
+   Horizontal scroll-snap carousel — Welcome to the CTL homepage (Featured
+   Resources, Upcoming Events & Opportunities) and, as the --mini variant,
+   the Related row on the resource and activity detail pages. A flex row with scroll-snap, not a Bootstrap .carousel —
    arrow buttons scroll it, there's no auto-play/slide transition.
    ============================================================ */
+/* Card widths step on the row's own width (container queries), not the
+   viewport, so cards don't get cramped in the content column beside the
+   side nav. */
 .ctl-hscroll-wrap {
   position: relative;
+  container-type: inline-size;
 }
 .ctl-hscroll {
   display: flex;
@@ -758,21 +812,21 @@
 }
 .ctl-hscroll-item {
   flex: 0 0 88%;
+  min-width: 0;
   scroll-snap-align: start;
 }
-@media (min-width: 576px) {
+@container (min-width: 30rem) {
   .ctl-hscroll-item {
     flex-basis: 62%;
   }
 }
-@media (min-width: 768px) {
+@container (min-width: 40rem) {
   .ctl-hscroll-item {
     flex-basis: 48%;
   }
 }
-@media (min-width: 992px) {
-  /* ~2.3 cards visible -- 2 full + a peek of the 3rd, standard/max desktop
-     width. Stays here at all wider widths too since the container caps out. */
+@container (min-width: 52rem) {
+  /* ~2.3 cards visible -- 2 full + a peek of the 3rd. */
   .ctl-hscroll-item {
     flex-basis: 44%;
   }
@@ -839,61 +893,8 @@
   border-color: var(--ctl-maroon);
 }
 
-/* Same scroll-snap technique as .ctl-hscroll above, under its own
-   .ctl-ir-hscroll* name. Used on: For Instructional Design resource detail page,
-   the "Related Resources" row. .ctl-ir-hscroll-btn/-wrap below are defined
-   but NOT currently referenced by that widget — it has no prev/next button
-   markup yet, so its row scrolls by touch/trackpad only (see mismatch note
-   further down for why this differs from the homepage carousels). */
-.ctl-ir-hscroll-wrap {
-  position: relative;
-}
-.ctl-ir-hscroll {
-  display: flex;
-  gap: 1rem;
-  overflow-x: scroll;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  padding-top: 0.5rem;
-  padding-bottom: 0.75rem;
-  scrollbar-width: thin;
-  scrollbar-color: var(--ctl-maroon) var(--ctl-gray-bg);
-}
-.ctl-ir-hscroll::-webkit-scrollbar {
-  height: 10px;
-}
-.ctl-ir-hscroll::-webkit-scrollbar-track {
-  background: var(--ctl-gray-bg);
-  border-radius: 10px;
-}
-.ctl-ir-hscroll::-webkit-scrollbar-thumb {
-  background-color: var(--ctl-maroon);
-  border-radius: 10px;
-}
-.ctl-ir-hscroll-item {
-  flex: 0 0 88%;
-  scroll-snap-align: start;
-}
-@media (min-width: 576px) {
-  .ctl-ir-hscroll-item {
-    flex-basis: 62%;
-  }
-}
-@media (min-width: 768px) {
-  .ctl-ir-hscroll-item {
-    flex-basis: 48%;
-  }
-}
-@media (min-width: 992px) {
-  .ctl-ir-hscroll-item {
-    flex-basis: 44%;
-  }
-}
-/* Round prev/next arrow buttons — same look for both hscroll variants
-   above so a button added to the resource-detail row (see note above)
-   would match the homepage carousels with no extra styling. */
-.ctl-hscroll-btn,
-.ctl-ir-hscroll-btn {
+/* Round prev/next arrow buttons for .ctl-hscroll rows. */
+.ctl-hscroll-btn {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
@@ -912,35 +913,70 @@
   font-size: 1.1rem;
 }
 .ctl-hscroll-btn:hover,
-.ctl-ir-hscroll-btn:hover,
-.ctl-hscroll-btn:focus-visible,
-.ctl-ir-hscroll-btn:focus-visible {
+.ctl-hscroll-btn:focus-visible {
   background: var(--ctl-maroon);
   color: #fff;
   border-color: var(--ctl-maroon);
 }
-.ctl-hscroll-btn.ctl-hscroll-prev,
-.ctl-hscroll-btn.ctl-ir-hscroll-prev,
-.ctl-ir-hscroll-btn.ctl-hscroll-prev,
-.ctl-ir-hscroll-btn.ctl-ir-hscroll-prev {
-  left: 0;
+
+/* Mini variant — the "Related Resources & Activities" row at the bottom of
+   the resource and activity detail pages. Narrower cards (~3 visible on
+   desktop) with a small type label, title, optional date, and a 3-line
+   description. .ctl-hscroll--fits (set by the page script when every card
+   already fits) hides the arrows and their side padding. */
+.ctl-hscroll--mini .ctl-hscroll-item {
+  flex-basis: 75%;
 }
-.ctl-hscroll-btn.ctl-hscroll-next,
-.ctl-hscroll-btn.ctl-ir-hscroll-next,
-.ctl-ir-hscroll-btn.ctl-hscroll-next,
-.ctl-ir-hscroll-btn.ctl-ir-hscroll-next {
-  right: 0;
-}
-@media (min-width: 576px) {
-  .ctl-ir-hscroll-wrap {
-    padding: 0 48px;
+@container (min-width: 30rem) {
+  .ctl-hscroll--mini .ctl-hscroll-item {
+    flex-basis: 45%;
   }
 }
-@media (max-width: 575px) {
-  .ctl-hscroll-btn,
-  .ctl-ir-hscroll-btn {
-    display: none;
+@container (min-width: 46rem) {
+  .ctl-hscroll--mini .ctl-hscroll-item {
+    flex-basis: 31%;
   }
+}
+.ctl-hscroll--mini.ctl-hscroll--fits {
+  padding: 0;
+}
+.ctl-hscroll--mini.ctl-hscroll--fits .ctl-hscroll-btn {
+  display: none;
+}
+.ctl-hscroll--mini .card-body {
+  padding: 14px 16px;
+}
+.ctl-hscroll--mini .card-title {
+  margin-bottom: 6px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+.ctl-related-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--ctl-maroon);
+}
+.ctl-related-meta {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  color: var(--ctl-gray-text);
+}
+.ctl-related-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 0;
+  color: #444;
+}
+.ctl-related-ext {
+  font-size: 0.75em;
 }
 
 
@@ -1145,13 +1181,112 @@
   color: var(--ctl-maroon);
   margin-bottom: 10px;
 }
-.ctl-ir-citations-body {
-  font-size: 0.9rem;
-  color: #444;
-  line-height: 1.6;
+/* "Citations & Further Reading" panel — resource detail page, rendered from
+   the `citations` WYSIWYG field. Gray panel + smaller type sets it apart
+   from the article body. Subheadings typed in the field render as h3 (h4
+   beneath), whatever level the editor used. Sizing targets the child
+   elements directly, since the theme sizes p/li itself and a size set on
+   the wrapper alone doesn't reach them. Paragraphs get an APA-style
+   hanging indent; bulleted/numbered lists keep their markers. */
+.ctl-ir-citations {
+  background: var(--ctl-gray-bg);
+  border-top: 3px solid var(--ctl-navy);
+  border-radius: 0 0 8px 8px;
+  padding: 20px 24px 22px;
+  margin: 36px 0 28px;
 }
-.ctl-ir-related-list {
-  padding-left: 20px;
+.ctl-ir-citations-heading {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ctl-navy);
+  margin: 0 0 14px;
+}
+.ctl-ir-citations-body {
+  color: #333;
+  overflow-wrap: anywhere;
+}
+.ctl-ir-citations-body p,
+.ctl-ir-citations-body li {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: inherit;
+}
+.ctl-ir-citations-body p {
+  margin: 0 0 10px;
+}
+.ctl-ir-citations-body > p {
+  padding-left: 2em;
+  text-indent: -2em;
+  margin: 0 0 10px;
+}
+.ctl-ir-citations-body ul,
+.ctl-ir-citations-body ol {
+  padding-left: 1.25rem;
+  margin: 0 0 12px;
+}
+.ctl-ir-citations-body li {
+  margin-bottom: 6px;
+}
+.ctl-ir-citations-body h3 {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ctl-maroon);
+  margin: 20px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--ctl-control-border);
+}
+.ctl-ir-citations-body h4,
+.ctl-ir-citations-body h5,
+.ctl-ir-citations-body h6 {
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #333;
+  margin: 14px 0 6px;
+}
+.ctl-ir-citations-body > :first-child {
+  margin-top: 0;
+}
+.ctl-ir-citations-body > :last-child {
+  margin-bottom: 0;
+}
+.ctl-ir-citations-body a {
+  color: var(--ctl-maroon);
+}
+/* Bracketed access links in a citation ("[Open Access]", "[Cortland
+   Access]"), converted to buttons by ctl-content_instRes-detail's script
+   (brackets removed, opens in a new tab). text-indent
+   is reset because the paragraph's hanging indent would otherwise carry
+   into the inline-block. */
+.ctl-ir-citations-body .ctl-cite-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-indent: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ctl-maroon);
+  background: #fff;
+  border: 1px solid var(--ctl-maroon);
+  border-radius: 999px;
+  padding: 3px 10px;
+  margin: 2px 4px 2px 0;
+  text-decoration: none;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+.ctl-ir-citations-body .ctl-cite-btn .bi {
+  font-size: 0.7rem;
+}
+.ctl-ir-citations-body .ctl-cite-btn:hover,
+.ctl-ir-citations-body .ctl-cite-btn:focus-visible {
+  color: #fff;
+  background: var(--ctl-maroon);
+}
+.ctl-ir-citations-body .ctl-cite-btn:focus-visible {
+  outline: 2px solid var(--ctl-focus);
+  outline-offset: 2px;
 }
 .ctl-ir-video-wrap {
   margin-bottom: 28px;
@@ -1261,14 +1396,14 @@
    body row when a <thead> exists, and from the second row otherwise. */
 .ctl-ir-body table thead th,
 .ctl-ir-body table thead td,
-.ctl-ir-body table:not(:has(> thead)) > tbody:first-of-type > tr:first-child > td,
-.ctl-ir-body table:not(:has(> thead)) > tbody:first-of-type > tr:first-child > th {
+.ctl-ir-body table:not(:has(thead)) > tbody:first-of-type > tr:first-child > td,
+.ctl-ir-body table:not(:has(thead)) > tbody:first-of-type > tr:first-child > th {
   background: var(--ctl-gray-bg);
   border-bottom: 2px solid var(--ctl-maroon);
   font-weight: 700;
 }
-.ctl-ir-body table:has(> thead) > tbody > tr:nth-child(even) > :is(td, th),
-.ctl-ir-body table:not(:has(> thead)) > tbody > tr:not(:first-child):nth-child(even) > :is(td, th) {
+.ctl-ir-body table:has(thead) > tbody > tr:nth-child(even) > :is(td, th),
+.ctl-ir-body table:not(:has(thead)) > tbody > tr:not(:first-child):nth-child(even) > :is(td, th) {
   background: #fafafa;
 }
 /* Optional modifier for a checkbox/status first column (e.g. a checklist
@@ -1454,16 +1589,20 @@
    ============================================================ */
 .ctl-gh-section {
 }
+/* Staff bio card layout is driven by the card list's own width (container
+   queries), not the viewport, because the page's side nav makes the content
+   column much narrower than the screen on tablets and laptops.
+   Default (narrow): photo + name/title on top, bio lists stacked, actions
+   in a wrapping row under a divider. Card list >= 44rem: actions move to
+   a right-hand column (sized to its content) beside the bio. Bio area
+   >= 26rem: the two bio lists
+   ("Expertise in" / "Contact me for") sit side by side. Card list < 26rem:
+   the photo stacks above the name. */
 .ctl-gh-staff-list {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-.ctl-gh-staff-item {
-  position: relative;
-}
-.ctl-gh-staff-item .card-body {
-  padding-right: 170px;
 }
 .ctl-gh-staff-photo {
   width: 96px;
@@ -1477,65 +1616,103 @@
   gap: 16px;
   align-items: flex-start;
 }
+.ctl-gh-staff-info {
+  container-type: inline-size;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.ctl-gh-staff-bio-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 24px;
+}
+.ctl-gh-staff-bio-cols ul {
+  padding-left: 1.1rem;
+}
 .ctl-gh-staff-actions {
-  position: absolute;
-  top: 16px;
-  right: 16px;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-  text-align: right;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 0 1rem 1rem;
+  padding-top: 12px;
+  border-top: 1px solid var(--ctl-border);
+}
+.ctl-gh-staff-actions a[href^="mailto:"] {
+  overflow-wrap: anywhere;
 }
 .ctl-gh-staff-actions .ctl-btn {
   padding: 4px 12px;
   font-size: 0.72rem;
 }
-/* Below 576px: drop the actions' absolute positioning (and the card-body's
-   170px right padding reserved for it) and stack the actions below the
-   photo/bio. column-reverse flips visual order because .ctl-gh-staff-actions
-   is always the first DOM child when present, .card-body always the last. */
-@media (max-width: 575px) {
-  .ctl-gh-staff-item {
-    display: flex;
-    flex-direction: column-reverse;
+@container (min-width: 26rem) {
+  .ctl-gh-staff-bio-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .ctl-gh-staff-item .card-body {
-    padding-right: 1rem;
+}
+@container (min-width: 44rem) {
+  .ctl-gh-staff-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
   }
   .ctl-gh-staff-actions {
-    position: static;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    text-align: left;
-    gap: 10px;
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid var(--ctl-border);
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    margin: 0;
+    max-width: 15rem;
+    padding: 16px 16px 16px 0;
+    border-top: 0;
+    text-align: right;
   }
 }
-/* FDC compact grid — 2 columns, collapsing to 1 column under 576px. */
+@container (max-width: 26rem) {
+  .ctl-gh-staff-card {
+    flex-direction: column;
+    gap: 12px;
+  }
+  /* A container can't take its width from its content, so it has to be
+     stretched explicitly once the row turns into a column. */
+  .ctl-gh-staff-info {
+    flex: none;
+    align-self: stretch;
+  }
+  .ctl-gh-staff-photo {
+    width: 80px;
+    height: 80px;
+  }
+}
+/* FDC compact grid — as many ~20rem columns as fit (2 at most), 1 column
+   in a narrow content area. Each card stacks its photo above the text when
+   the card itself is under 19rem wide. */
 .ctl-gh-staff-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-}
-@media (max-width: 576px) {
-  .ctl-gh-staff-grid {
-    grid-template-columns: 1fr;
-  }
+  --ctl-tile-min: 20rem;
+  --ctl-tile-max-cols: 2;
+  --ctl-tile-gap: 16px;
 }
 .ctl-gh-grid-card {
+  container-type: inline-size;
   height: 100%;
 }
 .ctl-gh-grid-card .card-body {
   display: flex;
   flex-direction: row;
-  align-items: center;
+  align-items: flex-start;
   text-align: left;
   gap: 16px;
   padding: 20px 16px;
+}
+@container (max-width: 19rem) {
+  .ctl-gh-grid-card .card-body {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .ctl-gh-grid-info {
+    flex: none;
+    align-self: stretch;
+  }
 }
 .ctl-gh-grid-photo {
   width: 88px;
@@ -1545,7 +1722,9 @@
   flex-shrink: 0;
 }
 .ctl-gh-grid-info {
+  flex: 1 1 0;
   min-width: 0;
+  overflow-wrap: break-word;
 }
 .ctl-gh-grid-actions {
   display: flex;
@@ -1578,6 +1757,7 @@
   margin-top: 4px;
   line-height: 1.25;
 }
+.ctl-gh-grid-department,
 .ctl-gh-grid-years {
   font-size: 0.875rem;
   color: var(--ctl-gray-text);
@@ -1595,8 +1775,9 @@
 
    Plain CSS Grid (.ctl-gh-svc-grid) rather than Bootstrap row-cols so one
    tile can grow to the full row width via .is-expanded (grid-column: 1 / -1)
-   while the rest keep their normal size. 3 columns, 2 under 992px, 1 under
-   768px.
+   while the rest keep their normal size. Up to 3 columns of tiles at least
+   16rem wide (shared rule under .ctl-tile-grid), fewer as the content
+   column narrows.
 
    The expanded longDescription is raw WYSIWYG HTML, so line-height and
    p/ul/ol spacing are set on its child elements; it sits on a light gray
@@ -1604,28 +1785,13 @@
    expand/collapse reads as a distinct control.
    ============================================================ */
 .ctl-gh-svc-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-}
-@media (max-width: 991px) {
-  .ctl-gh-svc-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-@media (max-width: 767px) {
-  .ctl-gh-svc-grid {
-    grid-template-columns: 1fr;
-  }
+  --ctl-tile-gap: 24px;
 }
 /* Modifier for a 2-wide grid instead of the default 3-wide layout (e.g.
-   Our Services, articles/ctl-content_reach.html's Available Services) —
-   scoped to desktop so the breakpoints above still collapse it to 1 column
-   on mobile. */
-@media (min-width: 992px) {
-  .ctl-gh-svc-grid--2col {
-    grid-template-columns: repeat(2, 1fr);
-  }
+   Our Services, articles/ctl-content_reach.html's Available Services);
+   still collapses to 1 column in a narrow content area. */
+.ctl-gh-svc-grid--2col {
+  --ctl-tile-max-cols: 2;
 }
 .ctl-gh-svc-tile {
   min-width: 0;
@@ -1634,7 +1800,7 @@
    no "Next Steps" divider/label. Used for the inline service tiles in
    articles/ctl-content_reach.html. */
 .ctl-gh-svc-grid--compact {
-  gap: 12px;
+  --ctl-tile-gap: 12px;
   margin-bottom: 24px;
 }
 .ctl-gh-svc-grid--compact .card-body {
@@ -1718,6 +1884,18 @@
   letter-spacing: 0.5px;
   color: var(--ctl-gray-text);
   margin-bottom: 8px;
+}
+/* Author-entered rich text (WYSIWYG fields): long URLs wrap and pasted
+   images shrink to fit instead of overflowing the column on phones. */
+:is(.ctl-gh-svc-long-desc, .ctl-gh-svc-next-steps-note,
+    .ctl-detail-description, .ctl-session-abstract, .ctl-ir-body,
+    .ctl-ir-highlights, .ctl-detail-contact) {
+  overflow-wrap: break-word;
+}
+:is(.ctl-gh-svc-long-desc, .ctl-detail-description, .ctl-session-abstract,
+    .ctl-ir-body) img {
+  max-width: 100%;
+  height: auto;
 }
 .ctl-gh-svc-long-desc p,
 .ctl-gh-svc-long-desc ul,
@@ -1998,13 +2176,14 @@
   color: #333;
   margin-bottom: 0;
 }
-/* .ctl-session-toggle has no flex-wrap, and .ctl-session-toggle-right
-   (tags + chevron) is flex-shrink:0 — on a narrow phone a session with 2+
-   tags won't overflow the card (.ctl-session-toggle-main can shrink to
-   0 width), but it does squeeze the title/meta column down to near nothing.
-   Below 575px, let the toggle wrap so tags/chevron drop to their own row
-   and the title keeps the full width. */
-@media (max-width: 575px) {
+/* .ctl-session-toggle-right (tags + chevron) is flex-shrink:0, so in a
+   narrow session tile it would squeeze the title/meta column down to near
+   nothing. When the tile is under 32rem wide, let the toggle wrap so
+   tags/chevron drop to their own row and the title keeps the full width. */
+.ctl-session-item {
+  container-type: inline-size;
+}
+@container (max-width: 32rem) {
   .ctl-session-toggle {
     flex-wrap: wrap;
   }
@@ -2030,6 +2209,13 @@
 .ctl-nav-tile:hover i,
 .ctl-nav-tile:focus-visible i {
   color: var(--ctl-maroon);
+}
+/* Tile titles are subheads: brand sans (the body font), not the theme's
+   display serif that h2 elements otherwise pick up. */
+.ctl-nav-tile .card-title {
+  font-family: inherit;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 /* .ctl-nav-tile repeats .ctl-hover-lift's transition/hover properties
@@ -2093,7 +2279,8 @@
 .ctl-outcome-feature {
   grid-column: 1 / -1;
   display: flex;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 16px 20px;
   align-items: center;
   border: 1px solid var(--ctl-maroon);
   border-radius: 8px;
@@ -2104,8 +2291,10 @@
   font-size: 2.4rem;
   color: var(--ctl-maroon);
 }
+/* flex-basis 14rem: in a narrow column the body wraps below the icon
+   rather than squeezing beside it. */
 .ctl-outcome-feature-body {
-  flex: 1;
+  flex: 1 1 14rem;
   min-width: 0;
 }
 .ctl-outcome-feature-stat {
@@ -2151,8 +2340,7 @@
 }
 @media (max-width: 480px) {
   .ctl-outcome-feature {
-    flex-direction: column;
-    align-items: flex-start;
+    padding: 20px;
   }
 }
 
@@ -2173,6 +2361,7 @@
 }
 .ctl-grants-total-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
@@ -2300,7 +2489,7 @@
 }
 .ctl-past-recipients-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
   gap: 24px;
 }
 .ctl-recipient-card {
@@ -2428,8 +2617,8 @@
    (scoped with :has() so a real table's first data row is never matched;
    a <caption> doesn't interfere). */
 .ctl-table thead th,
-.ctl-table:not(:has(> thead)) > tbody:first-of-type > tr:first-child > td,
-.ctl-table:not(:has(> thead)) > tbody:first-of-type > tr:first-child > th {
+.ctl-table:not(:has(thead)) > tbody:first-of-type > tr:first-child > td,
+.ctl-table:not(:has(thead)) > tbody:first-of-type > tr:first-child > th {
   background: var(--ctl-gray-bg);
   border-bottom: 2px solid var(--ctl-maroon);
   font-weight: 700;
@@ -2437,8 +2626,8 @@
 /* Zebra striping covers row-header cells (<th scope="row">) too. With a
    <thead>, striping counts from the first body row; without one, from the
    second row (row 1 is the header). */
-.ctl-table:has(> thead) > tbody > tr:nth-child(even) > :is(td, th),
-.ctl-table:not(:has(> thead)) > tbody > tr:not(:first-child):nth-child(even) > :is(td, th) {
+.ctl-table:has(thead) > tbody > tr:nth-child(even) > :is(td, th),
+.ctl-table:not(:has(thead)) > tbody > tr:not(:first-child):nth-child(even) > :is(td, th) {
   background: #fafafa;
 }
 
@@ -2467,15 +2656,45 @@
    side by side. Requires editing the WYSIWYG source view directly, since
    the editor doesn't offer these as formatting options.
    ============================================================ */
-/* Outline-style indent: h2 stays flush left, everything else (h3 and all
-   body content — paragraphs, lists, the toc, statement/collapse blocks)
-   indents one step in, so h3 reads as nested under its h2 instead of
-   lining up with it, and prose isn't flush against the same edge as a
-   top-level heading. Only targets direct children of .ctl-ir-body —
-   content already inside a card/panel (which has its own padding) isn't
-   double-indented. */
-.ctl-ir-body > *:not(h2) {
-  margin-left: 20px;
+/* Outline-style indent: h2 stays flush left, h3 steps in, h4–h6 step in
+   further, and all body content (paragraphs, lists, statement/collapse
+   blocks) sits past every heading level, so each section's text reads as
+   belonging to its heading. An in-body toc stays flush. Only targets
+   direct children of .ctl-ir-body — content already inside a card/panel
+   (which has its own padding) isn't double-indented. */
+.ctl-ir-body {
+  --ctl-ir-indent-h3: 0.75rem;
+  --ctl-ir-indent-h4: 1.25rem;
+  --ctl-ir-indent-text: 1.75rem;
+}
+@media (max-width: 575px) {
+  .ctl-ir-body {
+    --ctl-ir-indent-h3: 0.5rem;
+    --ctl-ir-indent-h4: 0.75rem;
+    --ctl-ir-indent-text: 1rem;
+  }
+}
+.ctl-ir-body > * {
+  margin-left: var(--ctl-ir-indent-text);
+}
+.ctl-ir-body > h2,
+.ctl-ir-body > .ctl-article-toc {
+  margin-left: 0;
+}
+.ctl-ir-body > h3 {
+  margin-left: var(--ctl-ir-indent-h3);
+}
+.ctl-ir-body > :is(h4, h5, h6) {
+  margin-left: var(--ctl-ir-indent-h4);
+}
+.ctl-ir-body > h2:not(:first-child) {
+  margin-top: 2rem;
+}
+/* Headings reached from the toc land with a little room above them. */
+.ctl-ir-body :is(h2, h3, h4),
+.ctl-detail-article > .ctl-section-divider > h2.ctl-subheading,
+.ctl-ir-citations-heading {
+  scroll-margin-top: 1rem;
 }
 .ctl-article-toc {
   background: var(--ctl-gray-bg);
@@ -2493,8 +2712,10 @@
   color: var(--ctl-gray-text);
   margin-bottom: 10px;
 }
+/* Up to 2 columns, each at least 14rem — drops to 1 column on its own
+   when the box is narrow. */
 .ctl-article-toc ul {
-  columns: 2;
+  columns: 2 14rem;
   margin: 0;
   padding-left: 1.1rem;
 }
@@ -2510,21 +2731,107 @@
 .ctl-article-toc a:focus-visible {
   text-decoration: underline;
 }
-@media (max-width: 575px) {
-  .ctl-article-toc ul {
-    columns: 1;
-  }
+/* Nested toc (subheadings listed under their section) runs in one column
+   so each sublist stays with its parent. */
+.ctl-article-toc--nested ul {
+  columns: 1;
 }
-.ctl-req-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  margin: 20px 0 28px;
+.ctl-article-toc ul ul {
+  margin-top: 6px;
+  padding-left: 1.1rem;
+  list-style-type: circle;
+}
+/* Auto-built toc on the resource detail page (ctl-content_instRes-detail):
+   a <details> that's collapsible on mobile and held open on desktop, where
+   it sits beside Highlights in a 2-column .ctl-ir-intro row. */
+.ctl-article-toc-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  list-style: none;
+  cursor: pointer;
+}
+.ctl-article-toc-summary::-webkit-details-marker {
+  display: none;
+}
+.ctl-article-toc-summary .ctl-article-toc-label {
+  margin-bottom: 0;
+}
+.ctl-article-toc-summary .bi {
+  color: var(--ctl-gray-text);
+  transition: transform 0.2s ease;
+}
+.ctl-article-toc details[open] > .ctl-article-toc-summary {
+  margin-bottom: 10px;
+}
+.ctl-article-toc details[open] > .ctl-article-toc-summary .bi {
+  transform: rotate(180deg);
 }
 @media (max-width: 767px) {
-  .ctl-req-grid {
-    grid-template-columns: 1fr;
+  .ctl-article-toc--auto {
+    padding: 12px 18px;
   }
+}
+@media (min-width: 768px) {
+  .ctl-article-toc--auto .ctl-article-toc-summary {
+    cursor: default;
+    pointer-events: none;
+  }
+  .ctl-article-toc--auto .ctl-article-toc-summary .bi {
+    display: none;
+  }
+  .ctl-ir-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 20px;
+    align-items: start;
+    margin-bottom: 28px;
+  }
+  .ctl-ir-intro > .ctl-ir-highlights,
+  .ctl-ir-intro > .ctl-article-toc {
+    margin: 0;
+  }
+  .ctl-ir-intro .ctl-article-toc ul {
+    columns: 1;
+  }
+  /* Highlights/toc lists past the cap are clipped with a fade; the
+     Expand button (.ctl-ir-clamp-btn) removes .is-clamped. */
+  .ctl-ir-intro {
+    --ctl-ir-clamp-max: 13rem;
+  }
+  .ctl-ir-intro ul.is-clamped {
+    max-height: var(--ctl-ir-clamp-max);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent);
+    mask-image: linear-gradient(to bottom, #000 65%, transparent);
+  }
+}
+.ctl-ir-clamp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ctl-maroon);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ctl-ir-clamp-btn[hidden] {
+  display: none;
+}
+.ctl-ir-clamp-btn:hover,
+.ctl-ir-clamp-btn:focus-visible {
+  text-decoration: underline;
+}
+.ctl-req-grid {
+  --ctl-tile-min: 18rem;
+  --ctl-tile-max-cols: 2;
+  --ctl-tile-gap: 16px;
+  margin: 20px 0 28px;
 }
 .ctl-req-card {
   border: 1px solid var(--ctl-border);
@@ -2738,7 +3045,7 @@
     .ctl-option-card, .ctl-recipient-summary, .ctl-ref-citation,
     .ctl-warn-box, .ctl-gift-step-body, .ctl-sidenav-location,
     .ctl-section-subtext, .ctl-landing-blurb)
-  a:not(.btn):not(.ctl-btn):not(.stretched-link):not(.ctl-ref-thumb-link) {
+  a:not(.btn):not(.ctl-btn):not(.stretched-link):not(.ctl-ref-thumb-link):not(.ctl-cite-btn) {
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
@@ -2750,7 +3057,7 @@
     .ctl-option-card, .ctl-recipient-summary, .ctl-ref-citation,
     .ctl-warn-box, .ctl-gift-step-body, .ctl-sidenav-location,
     .ctl-section-subtext, .ctl-landing-blurb)
-  a:not(.btn):not(.ctl-btn):not(.stretched-link):not(.ctl-ref-thumb-link):is(:hover, :focus-visible) {
+  a:not(.btn):not(.ctl-btn):not(.stretched-link):not(.ctl-ref-thumb-link):not(.ctl-cite-btn):is(:hover, :focus-visible) {
   text-decoration-thickness: 2px;
 }
 

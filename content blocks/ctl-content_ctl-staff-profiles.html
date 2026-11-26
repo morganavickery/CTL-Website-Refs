@@ -90,33 +90,20 @@
             #end
 
             <div class="card ctl-gh-card ctl-gh-staff-item" role="listitem">
-                #if("$!p.emailCortlandEdu" != "" || "$!p.bookWithMeFullLink" != "" || "$!p.websitePromo" != "")
-                    <div class="ctl-gh-staff-actions">
-                        #if("$!p.emailCortlandEdu" != "")
-                            <a href="mailto:$!p.emailCortlandEdu" class="text-body small"><span class="visually-hidden">Email $!p.name: </span>$!p.emailCortlandEdu</a>
-                        #end
-                        #if("$!p.bookWithMeFullLink" != "")
-                            <a class="ctl-btn" href="$!p.bookWithMeFullLink" target="_blank" rel="noopener">Meet with Me<span class="visually-hidden">: schedule a meeting with $!p.name (opens in new tab)</span></a>
-                        #end
-                        #if("$!p.websitePromo" != "")
-                            <a class="ctl-btn" href="$!p.websitePromo" target="_blank" rel="noopener">$websiteBtnLabel<span class="visually-hidden">: $!p.name (opens in new tab)</span></a>
-                        #end
-                    </div>
-                #end
                 <div class="card-body ctl-gh-staff-card">
                     #if("$!p.headshotPhoto.fileName" != "")
                         <img src="$p.headshotPhoto.path$p.headshotPhoto.fileName" alt="$!p.name" class="ctl-gh-staff-photo" />
                     #end
 
-                    <div class="flex-grow-1">
+                    <div class="ctl-gh-staff-info">
                         <h3 class="h5 fw-bold mb-0">$!p.name#if($pronounsDisplay != "") <span class="fw-normal small text-muted">(<span class="visually-hidden">pronouns: </span>$pronounsDisplay)</span>#end</h3>
 
                         #if($titleLine != "")
                             <p class="fst-italic text-muted small mb-2">$titleLine</p>
                         #end
 
-                        <div class="row">
-                            <div class="col-12 col-md-6">
+                        <div class="ctl-gh-staff-bio-cols">
+                            <div>
                                 #if("$!p.areasOfExpertise" != "")
                                     <p class="small fw-semibold mb-1">Expertise in:</p>
                                     <ul class="small mb-2 lh-sm">
@@ -129,7 +116,7 @@
                                     </ul>
                                 #end
                             </div>
-                            <div class="col-12 col-md-6">
+                            <div>
                                 #if("$!p.howICanHelp" != "")
                                     <p class="small fw-semibold mb-1">Contact me for:</p>
                                     <ul class="small mb-2 lh-sm">
@@ -145,6 +132,19 @@
                         </div>
                     </div>
                 </div>
+                #if("$!p.emailCortlandEdu" != "" || "$!p.bookWithMeFullLink" != "" || "$!p.websitePromo" != "")
+                    <div class="ctl-gh-staff-actions">
+                        #if("$!p.emailCortlandEdu" != "")
+                            <a href="mailto:$!p.emailCortlandEdu" class="text-body small"><span class="visually-hidden">Email $!p.name: </span>$!p.emailCortlandEdu</a>
+                        #end
+                        #if("$!p.bookWithMeFullLink" != "")
+                            <a class="ctl-btn" href="$!p.bookWithMeFullLink" target="_blank" rel="noopener">Meet with Me<span class="visually-hidden">: schedule a meeting with $!p.name (opens in new tab)</span></a>
+                        #end
+                        #if("$!p.websitePromo" != "")
+                            <a class="ctl-btn" href="$!p.websitePromo" target="_blank" rel="noopener">$websiteBtnLabel<span class="visually-hidden">: $!p.name (opens in new tab)</span></a>
+                        #end
+                    </div>
+                #end
             </div>
 
         #end

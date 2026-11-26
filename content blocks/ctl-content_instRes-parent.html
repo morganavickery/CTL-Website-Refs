@@ -48,7 +48,7 @@
             <span class="ctl-res-filter-label" id="ctlResTopicLabel">Topics</span>
             <div id="ctlResTopicCloud" class="ctl-res-subpanel" role="group" aria-labelledby="ctlResTopicLabel"></div>
         </div>
-        <div class="row row-cols-1 row-cols-md-2 g-3">
+        <div class="ctl-tile-grid ctl-tile-grid--tight">
             <div class="col" id="ctlResFilterFormatCol">
                 <span class="ctl-res-filter-label" id="ctlResFormatLabel">Format</span>
                 <div class="ctl-res-radio-list ctl-res-subpanel" id="ctlResFilterFormat" role="radiogroup" aria-labelledby="ctlResFormatLabel"></div>
@@ -65,7 +65,7 @@
 
     ## ---- The cards ----
     <h2 class="visually-hidden">Resource results</h2>
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="ctlResGrid">
+    <div class="ctl-tile-grid" id="ctlResGrid">
         #foreach($r in $visibleResources)
 
             ## --- format / category / topics: pipe-joined category names ---
