@@ -140,7 +140,7 @@
                             #end
                         </div>
                         <h3 class="h5 card-title">
-                            <a href="/centers/ctl/resources/instructional-design-resources/$!r.urlTitle" class="stretched-link">$!r.resourceTitle</a>
+                            <a href="/centers/ctl/resources/instruction/$!r.urlTitle" class="stretched-link">$!r.resourceTitle</a>
                         </h3>
                         #if($cardDesc != "")
                             <p class="card-text small">$cardDesc</p>
@@ -175,8 +175,9 @@ document.addEventListener('DOMContentLoaded', function() {
     var countEl = document.getElementById('ctlResCount');
     var emptyEl = document.getElementById('ctlResEmpty');
 
-    // ---- topic schema: parent categories and their child topics ----
-    // Keep in sync with the dotCMS category tree; unlisted topics go under "More Topics".
+    // ---- topic schema: display groups for the topic cloud ----
+    // The dotCMS topics tree is flat; these groupings exist only here. Child names must
+    // match the dotCMS category names exactly. Unlisted topics go under "More Topics".
     var TOPIC_SCHEMA = [
         { parent: 'Course Policies, Norms, & Expectations', children: ['Grade Schemes', 'AI Use', 'Attendance', 'Student Wellbeing', 'Participation', 'Communication', 'Accessibility', 'Course Planning / Schedule', 'Resubmission', 'Syllabi'] },
         { parent: 'Curriculum Design', children: ['Activity Design', 'Lectures + Slides', 'Assignments', 'Learning Objectives & Sequencing'] },
@@ -185,13 +186,6 @@ document.addEventListener('DOMContentLoaded', function() {
         { parent: 'Course Materials & Tooling', children: ['Interactivity', 'Technologies', 'Title II Remediation', 'OER', 'Selecting Readings / Textbooks', 'Lectures + Slides', 'AI Use', 'Accessing Materials', 'Accessibility', 'Course Planning / Schedule', 'Syllabi'] },
         { parent: 'Classroom Climate & Student Voice', children: ['Course Evals', 'Feedback Systems', 'Student Wellbeing', 'Communication'] }
     ];
-    var PARENT_NAMES = {};
-    TOPIC_SCHEMA.forEach(function(g) { PARENT_NAMES[g.parent] = true; });
-
-    // ---- prune parent-category chips from cards (child topics only on tiles) ----
-    grid.querySelectorAll('.ctl-res-topic-chip').forEach(function(ch) {
-        if (PARENT_NAMES[ch.textContent.trim()]) { ch.parentNode.removeChild(ch); }
-    });
 
     // ---- featured: top 3 by modDate get pinned + badged, but filter like any card ----
     var MAX_FEATURED = 3;
@@ -387,7 +381,7 @@ document.addEventListener('DOMContentLoaded', function() {
             here.forEach(function(name) { placed[name] = true; });
             addTopicGroup(g.parent, here);
         });
-        var leftovers = topicValues.filter(function(v) { return !placed[v] && !PARENT_NAMES[v]; });
+        var leftovers = topicValues.filter(function(v) { return !placed[v]; });
         addTopicGroup('More Topics', leftovers);
     }
 
