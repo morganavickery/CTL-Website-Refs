@@ -3,8 +3,10 @@
 ## the honors linked on each person's CtlPersonnel record; a person appears
 ## once per honor. The year comes from the "(YYYY)" or "(Semester YYYY)" at
 ## the end of the honor's title, and is dropped from the award name shown on
-## the card. Each card shows the person's headshot (or their initials when
-## there is none) and a website button when their websitePromo is filled in.
+## the card. Without that suffix, the first 4-digit year anywhere in the title
+## is used (e.g. "2024-25" -> 2024) and the title is shown unchanged. Each
+## card shows the person's headshot (or their initials when there is none)
+## and a website button when their websitePromo is filled in.
 
 #set($allPersonnel = $dotcontent.pull("+contentType:CtlPersonnel +languageId:1 +live:true +deleted:false", 500, "score"))
 
@@ -47,6 +49,12 @@
                         #set($year = $candidate)
                         #set($displayTitle = $t.substring(0, $openIdx).trim())
                     #end
+                #end
+                ## No "(YYYY)" suffix: use the first 4-digit year anywhere in the
+                ## title (e.g. "... Tenure Track 2024-25" groups under 2024).
+                ## The title is shown as entered.
+                #if($year == "0000" && $t.matches('(?s).*(?<![0-9])(19|20)[0-9]{2}(?![0-9]).*'))
+                    #set($year = $t.replaceFirst('(?s)^.*?(?<![0-9])((19|20)[0-9]{2})(?![0-9]).*$', '$1'))
                 #end
                 #set($dummy = $recipPersonList.add($p))
                 #set($dummy = $recipHonorList.add($honor))
