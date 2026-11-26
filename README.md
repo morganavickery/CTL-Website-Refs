@@ -3,19 +3,29 @@
 This guide shows you how to add and update content on the CTL website (`/centers/ctl/`)
 in dotCMS, step by step. You don't need to know any code.
 
-> **Please don't change page layouts, designs, or the code inside content blocks** unless
-> you know what you're doing and have a copy of this full repository. If something looks
-> broken, ask for help instead (see [Getting Help](#getting-help)).
+> **Please don't change page layouts, designs, or anything inside a content block in dotCMS** unless you have access to this project's GitHub repository. If something looks broken, ask for help instead (see [Getting Help](#getting-help)).
+>
+> **Why:** every content block's code has a master copy in GitHub. A change made only in dotCMS (or only in GitHub) leaves two different versions of the same page. Tracking down which one is current and merging them back together is slow and error-prone. Any code edit has to be made in **both places!**
+>
+> Adding or editing **items** (events, people, resources, and so on, as described in sections 1–7) is always safe. Items aren't stored in GitHub.
 
-**Helpful links**
+## First, draft the content OUTSIDE dotCMS…
 
-* **Just drafting events for Heather to enter?** Use
-  [this template](https://cortland.sharepoint.com/:w:/r/sites/InternalCTL/Shared%20Documents/CTL%20%F0%9F%93%9A%20Staff/Website%20Content%20%26%20Code%20Repository/%5Blisa%27s%20version%5D%20How%20to%20Edit%20Website%20Content%20Yourself!.docx?d=w77fe236abac7414bb352d4c635cb8478&csf=1&web=1&e=Ms4b7f).
-* **Want screenshots of where things are in dotCMS?** See
-  [Lisa's illustrated walkthrough](https://cortland.sharepoint.com/:w:/r/sites/InternalCTL/Shared%20Documents/CTL%20%F0%9F%93%9A%20Staff/Website%20Content%20%26%20Code%20Repository/%5Blisa%27s%20version%5D%20How%20to%20Edit%20Website%20Content%20Yourself!.docx?d=w77fe236abac7414bb352d4c635cb8478&csf=1&web=1&e=Ms4b7f).
+* **Instructional articles** *(that are hosted/live on the website)*
+
+  
+  1. Duplicate the [Template for CTL Articles](https://cortland.sharepoint.com/:w:/r/sites/InternalCTL/Shared%20Documents/CTL%20%F0%9F%93%9A%20Staff/Website%20Content%20%26%20Code%20Repository/Content%20Drafting/Article%20Drafts/Template%20for%20CTL%20Articles.docx?d=wb1d2b4275d624b7088b37e726a12e555&csf=1&web=1&e=ebSLaA) document (inside the [Article Drafts](https://cortland.sharepoint.com/:f:/r/sites/InternalCTL/Shared%20Documents/CTL%20%F0%9F%93%9A%20Staff/Website%20Content%20%26%20Code%20Repository/Content%20Drafting/Article%20Drafts?d=w8c72e855720e435f84f8a462c53c201c&csf=1&web=1&e=c8W3z8) folder) and rename it!
+  2. Fill in everything in this document for your article!
+  3. Once the draft is ready, create a "Task" in the [📌 Project Tracking](https://teams.cloud.microsoft/l/entity/com.microsoft.teamspace.tab.planner/_djb2_msteams_prefix_3158253250?context=%7B%22channelId%22%3A%2219%3AGPESZWM1BqfOJigZKTZKa-XGFVuCGeqLND9AQ0fo0FI1%40thread.tacv2%22%7D&tenantId=6c9b19b4-c847-442a-a49c-6d9d7fdae230) sheet under "Website Updates" for **each** article that needs to be added.
+  4. These articles need to be reviewed before being published, so tag Morgan / Jennifer in the task so they know its ready to review. All edits / revisions should happen in the Teams document
 
 
----
+* **Tech / tool-support articles** *(that link to Knowledge Base articles)*
+
+  
+  1. Draft the article directly in Knowledge Base.
+  2. Once its live/published, add a row to [Tech Articles.xlsx](https://cortland.sharepoint.com/:x:/r/sites/InternalCTL/Shared%20Documents/CTL%20%F0%9F%93%9A%20Staff/Website%20Content%20%26%20Code%20Repository/Content%20Drafting/Tech%20Articles.xlsx?d=wb246903cb13141c6a6bd69c0cfa57c81&csf=1&web=1&e=pddyBB) and fill in all the columns for our records.
+* **Want screenshots of where things are in dotCMS?** See [Lisa's illustrated walkthrough](https://cortland.sharepoint.com/:w:/r/sites/InternalCTL/Shared%20Documents/CTL%20%F0%9F%93%9A%20Staff/Website%20Content%20%26%20Code%20Repository/%5Blisa%27s%20version%5D%20How%20to%20Edit%20Website%20Content%20Yourself!.docx?d=w77fe236abac7414bb352d4c635cb8478&csf=1&web=1&e=Ms4b7f).
 
 ## The 4 Golden Rules
 
@@ -28,8 +38,6 @@ in dotCMS, step by step. You don't need to know any code.
 4. **Search before you add.** Check whether the item already exists so you don't create a
    duplicate.
 
-
----
 
 ## "I want to…" — Quick Index
 
@@ -47,11 +55,10 @@ in dotCMS, step by step. You don't need to know any code.
 | Change intro text, hours, report links, or other fixed page text | [8. Fixed Page Text](#8-edit-fixed-page-text) |
 
 
----
-
 ## How to Create or Edit Any Item
 
 Every item works the same way:
+
 
 
 1. Log in to dotCMS.
@@ -60,9 +67,10 @@ Every item works the same way:
 4. **To edit:** click an existing item. **To add:** click **Add** (the **+** button).
 5. Fill in the form and click **Publish**.
 
+
 **Good to know:**
 
-* **Site:** if the form asks for a site or folder, choose `www2.cortland.edu`.
+* **Site:** if the form asks for a site or folder, choose `www2.cortland.edu/centers/ctl/`.
 * **Required fields** are marked on the form. Anything else can be left blank, and the
   website hides empty fields.
 * **Each field has a code name**, shown in `grey code text` in this guide. It helps you
@@ -70,9 +78,6 @@ Every item works the same way:
 * **"Slugs"** are the part of the web address for an item, like `udl-basics`. Use
   lowercase letters, numbers, and hyphens only. No spaces or punctuation, and no two items
   can share the same slug.
-
-
----
 
 ## Where Things Show Up
 
@@ -96,14 +101,14 @@ Every item works the same way:
 | Sidebar **"Visit the CTL"** box (every page) | Fixed location, hours, and contact text (section 8) |
 
 
----
-
 ## 1. Add an Instructional Resource
 
 **Content type:** `CtlInstructionalResource`
 **Shows on:** Resources → For Instructional Design, and its own page at
 `/centers/ctl/resources/instruction/{your-slug}`. Featured resources also show on the home
 page. Resources tagged with an accessibility topic also show on For Accessibility.
+
+
 
 
 1. **Basics**
@@ -142,14 +147,14 @@ page. Resources tagged with an accessibility topic also show on For Accessibilit
 6. **Publish**, then check both the listing and the resource's own page.
 
 
----
-
 ## 2. Add a Tech Support Article
 
 **Content type:** `CtlTechSupport` (listed in dotCMS as "CTL Tech Resource")
 **Shows on:** Resources → For Technologies. Accessibility-related articles also show on
 For Accessibility. Each card links straight to the university knowledge base article.
 There's no separate page for it on the CTL site.
+
+
 
 
 1. **Article Title** (`articleTitle`): use the knowledge base article's own title.
@@ -164,8 +169,6 @@ There's no separate page for it on the CTL site.
 
 > Need a tool or task that isn't in the list? Ask the site owner to add it.
 
-
----
 
 ## 3. Add an Event or Opportunity
 
@@ -186,6 +189,8 @@ both.
 Every item also gets its own page at `/centers/ctl/activities/{your-slug}`. Upcoming items
 show in the home page's "Upcoming Events & Opportunities" row, and every opportunity shows
 in the master list on the Opportunities page.
+
+
 
 
 1. **Basics**
@@ -230,6 +235,8 @@ in the master list on the Opportunities page.
 ### Conferences with a session schedule
 
 
+
+
 1. On the activity, check both **Is Event** and **Is Conference** (`isConference`).
 2. In **Session Time Block Definitions** (`sessiontimeblockdefinitions`), add one row per
    time slot: **Key** = block number (`1`, `2`, `3`…), **Value** = the label shown on the
@@ -244,8 +251,6 @@ in the master list on the Opportunities page.
 4. Back on the conference, link every session in **Activity Sessions**
    (`activitySessions`) and publish again.
 
-
----
 
 ## 4. Add a Person
 
@@ -262,6 +267,8 @@ The **Affiliations** checkboxes decide where a person shows up:
 A person can have more than one. For example, an FDC member who won an award has both
 **FDC** and **Recipient**. The tabs on the form (CTL Staff, FDC, Associate, Recipients)
 just group the fields. They're all the same item.
+
+
 
 
 1. **For everyone** (main part of the form)
@@ -292,8 +299,6 @@ just group the fields. They're all the same item.
 5. **Publish.**
 
 
----
-
 ## 5. Add an Award or Grant Winner
 
 Winners show on **Opportunities → Past Recipients**, grouped by year. A winner is a
@@ -316,6 +321,8 @@ cycle is missing, create it ([section 3](#3-add-an-event-or-opportunity)) and ma
 ### Step 2: Link the winner
 
 
+
+
 1. Search `CtlPersonnel` for the winner.
    * **Found them?** Open their item.
    * **New person?** Create one ([section 4](#4-add-a-person)) with at least a **Name**.
@@ -326,13 +333,13 @@ cycle is missing, create it ([section 3](#3-add-an-event-or-opportunity)) and ma
 4. **Publish.**
 
 
----
-
 ## 6. Add an Attachment (Downloadable File)
 
 **Content type:** `CtlAttachment`
 Attachments are the download buttons on events, conference sessions, and instructional
 resources. You create the attachment first, then link it from the item it belongs to.
+
+
 
 
 1. **Check the file for accessibility before uploading** (e.g. with the Adobe Acrobat or
@@ -353,13 +360,13 @@ resources. You create the attachment first, then link it from the item it belong
 | An instructional resource | `CtlInstructionalResource` | **Downloadable Attachments** (`downloadableAttachments`) |
 
 
----
-
 ## 7. Add or Edit a Service Card
 
 **Content type:** `CtlService`
 **Shows on:** Request Support → Our Services. "Design Lab Drop-In Hours" and "One-on-One
 Consultations" are always listed first. The rest are listed A–Z.
+
+
 
 
 1. **Service Name** (`serviceName`) and **Short Description**
@@ -376,17 +383,27 @@ Consultations" are always listed first. The rest are listed A–Z.
 7. **Publish.**
 
 
----
-
 ## 8. Edit Fixed Page Text
 
 Some text is typed directly into the page rather than coming from items. This includes
 intro paragraphs, mission copy, hours, and report links. Each one lives in a **content
-block**. A content block mixes your text with code, so **change only the words** and
-leave everything inside `< >` brackets alone.
+block**, and every content block also has a master copy in GitHub. Even a one-word
+change has to be made in both places, or the two versions drift apart.
 
-**To edit:** open the page in dotCMS's **Page** view, hover over the section, click its
-edit (pencil) button, change the wording, and **Publish**.
+**No GitHub access?** Don't edit these in dotCMS. Send the new wording (and which page and
+section it's for) to the project owner, who will update both copies.
+
+**Have GitHub access?**
+
+
+
+1. Pull the latest version of the repository first.
+2. Make the change in the matching file in [content blocks/](content%20blocks/).
+3. Copy the same change into the content block in dotCMS: open the page in **Page** view,
+   click the section's edit (pencil) button, and **Publish**.
+4. Commit and push the change right away.
+
+Either way, change only the words and leave everything inside `< >` brackets alone.
 
 | What | Where |
 |----|----|
@@ -405,15 +422,11 @@ edit (pencil) button, change the wording, and **Publish**.
 > box.
 
 
----
-
 ## Not on the Site Yet
 
 * **Faculty Associates:** you can fill in the Associate tab on a person, but no page shows
   it yet.
 
-
----
 
 ## Troubleshooting
 
@@ -430,14 +443,10 @@ edit (pencil) button, change the wording, and **Publish**.
 | An item's page says "not found" | The slug has spaces, capitals, or punctuation, or another item already uses it. |
 
 
----
-
 ## Getting Help
 
 For anything beyond entering or editing content, contact Morgan first! That includes page layout, new pages, new fields or content types, styling, or anything that looks like a bug rather than missing content. Even changing little things (urls, page names, folder names, etc) might have a domino effect and break something unexpected!)
 
-
----
 
 ## For Developers
 

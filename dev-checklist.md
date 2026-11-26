@@ -4,6 +4,8 @@
 
 ## Open
 
+- [ ] Upload updated `styles/ctl-widgets.css`, then re-paste the staff profiles (both instances), home nav tiles, Resources overview, Opportunities overview, For Instructional Design listing, and For Technologies listing blocks
+- [ ] Spot-check card/tile pages on a phone and a tablet after the stylesheet upload
 - [ ] breadcrumb errors -- home links to cortland home, not ctl home
 - [ ] move activity tags to bottom of page
 - [ ] Swap degree for
@@ -26,7 +28,8 @@
 - [ ] Configure vanity URL forwarding for the four Opportunities listing prefixes into the shared Activity Detail page (dormant fallback logic in `ctl-content_activity-detail.html` takes over automatically once this is set up — see that file's header)
 - [ ] Import `imports (populated)/CTL_Activity_import_past-award-recipients.csv` first, then copy the new Activities' Identifiers into `CTL_Personnel_import_8_14_2026.csv`'s `PENDING-AWD-*` cells before re-importing that file (already updated to the new CtlPersonnel schema/template — Gillian Mertens and Nancy J. Kane's existing rows already carry their new honor alongside their old one; confirm the import matches/updates by email rather than creating duplicates)
 - [ ] Build a content block for the Associate tab (Faculty Associates) — `associateTitle`/`roleDescription`/`termYearStart`/`termYearEnd` fields exist on CtlPersonnel (`affiliations` contains `"Affiliate"`) but nothing renders them yet; Katie Laux and Carrie Rood are already imported and waiting
-- [ ] Update CtlInstructionalResource's URL Map Pattern to `/centers/ctl/resources/instructional-design-resources/{urlTitle}`
+- [ ] Update CtlInstructionalResource's URL Map Pattern to `/centers/ctl/resources/instruction/{urlTitle}`
+- [ ] Add the Resources > For Accessibility content blocks in order: `ctl-content_title-ii-overview.html`, `ctl-content_three-rs-remediation.html`, `ctl-content_accessibility-resources-carousel.html`
 - [ ] Verify `ctlAttachmentfile` downloads/thumbnails actually work live
 - [ ] Finalize the full Tool and Task/Function category lists (see `dotCMS Variable Map.md`), then create the CtlTechSupport content type + its two category trees in dotCMS
 - [ ] Create the For Technologies page in dotCMS at `/centers/ctl/resources/technologies` and add `ctl-content_tech-support-listing_technologies.html` as its content block
@@ -34,6 +37,7 @@
 - [ ] Fix CtlAttachment thumbnail letterboxing — need a crop-based URL pattern instead of `.thumbnailUri`
 - [ ] Clean up leftover `$EDIT_MODE` debug scaffolding in the `DEPRECATED/` stub files
 - [ ] Fill in real numbers for the Outcomes stat tiles (currently placeholders)
+- [ ] Reconcile the $56,433 "distributed to faculty" figure against the $46,000 grants-secured total before publishing Outcomes
 - [ ] Resolve style mismatches in `styles/ctl-widgets.css`: Bootstrap default buttons on the listing content blocks vs. `.ctl-btn` elsewhere; `ctl-content_instRes-detail`'s chip/tag styling vs. the listing/homepage version; the Opportunities tag pages' closed-items inline "Expired" badge/tags vs. the shared `.ctl-badge-closed`/`.ctl-tag` classes
 - [ ] Swap the listing content blocks' inline "listing card" styles over to the shared `.ctl-listing-card` class
 - [ ] Create the Request a GIFT page in dotCMS at `/centers/ctl/pages/request-a-gift`, add `ctl-content_request-a-gift.html` as its content, then on the Our Services "Request a GIFT" CtlService record: set `serviceAccessLink` to that URL and clear `longDescription` (so the tile links out via the Next Steps button instead of expanding inline)

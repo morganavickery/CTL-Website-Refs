@@ -106,7 +106,7 @@ relationship field on CtlActivity/CtlInstructionalResource/CtlActivitySession).
 ## CtlInstructionalResource
 
 * **Base Type:** Content · **Site:** www2.cortland.edu
-* No native URL Map field. Detail links built manually: `/centers/ctl/resources/instructional-design-resources/{urlTitle}`
+* No native URL Map field. Detail links built manually: `/centers/ctl/resources/instruction/{urlTitle}`
 
 | Variable | Field Type | Req? | Note |
 |----|----|----|----|
@@ -156,16 +156,42 @@ trees on separate content types that happen to share a display name.
 ### CTL_Inst. Resource_Topics (category tree)
 
 Top-level category — Name: `CTL_Inst. Resource_Topics` · Key/Variable: `ctlInstResourceTopics` ·
-6 child categories. Drives `topics` (the topic pill cloud's 6 parent-category headings).
+30 child categories, flat (no sub-levels). Drives `topics` (the topic pill cloud). The
+cloud's group headings are display-only, defined in `TOPIC_SCHEMA` in
+`ctl-content_instRes-parent.html` — not categories in this tree.
 
 | Name | Key | Variable | Sort |
 |----|----|----|----|
-| Course Policies, Norms, & Expectations | `course-policies-norms-expectations` | `coursePoliciesNormsExpectations` | 1 |
-| Curriculum Design | `curriculum-design` | `curriculumDesign` | 2 |
-| Student Engagement | `student-engagement` | `studentEngagement` | 3 |
-| Assessment & Grading | `assessment-grading` | `assessmentGrading` | 4 |
-| Course Materials & Tooling | `course-materials-tooling` | `courseMaterialsTooling` | 5 |
-| Classroom Climate & Student Voice | `classroom-climate-student-voice` | `classroomClimateStudentVoice` | 6 |
+| Peer Collaboration | `peerCollaboration` | `peerCollaboration` | 1 |
+| Interactivity | `interactivity` | `interactivity` | 2 |
+| Activity Design | `activityDesign` | `activityDesign` | 3 |
+| Course Evals | `courseEvals` | `courseEvals` | 4 |
+| Inclusive Instruction | `inclusiveInstruction` | `inclusiveInstruction` | 5 |
+| Feedback Systems | `feedbackSystems` | `feedbackSystems` | 6 |
+| Technologies | `technologies` | `technologies` | 7 |
+| Grade Schemes | `gradeSchemes` | `gradeSchemes` | 8 |
+| Title II Remediation | `titleIIRemediation` | `titleIIRemediation` | 9 |
+| OER | `oer` | `oer` | 10 |
+| Selecting Readings / Textbooks | `selectingReadingsTextbooks` | `selectingReadingsTextbooks` | 11 |
+| Lectures + Slides | `lecturesSlides` | `lecturesSlides` | 12 |
+| AI Use | `aiUse` | `aiUse` | 13 |
+| Attendance | `attendance` | `attendance` | 14 |
+| Grading | `grading` | `grading` | 15 |
+| Student Wellbeing | `studentWellbeing` | `studentWellbeing` | 16 |
+| Participation | `participation` | `participation` | 17 |
+| Assignments | `assignments` | `assignments` | 18 |
+| Accessing Materials | `accessingMaterials` | `accessingMaterials` | 19 |
+| Academic Integrity | `academicIntegrity` | `academicIntegrity` | 20 |
+| Communication | `communication` | `communication` | 21 |
+| Learning Objectives & Sequencing | `learningObjectivesSequencing` | `learningObjectivesSequencing` | 22 |
+| Accessibility | `accessibility` | `accessibility` | 23 |
+| Course Planning / Schedule | `coursePlanningSchedule` | `coursePlanningSchedule` | 24 |
+| Formative Assessment | `formativeAssessment` | `formativeAssessment` | 25 |
+| Rubric Design | `rubricDesign` | `rubricDesign` | 26 |
+| Summative Assessment | `summativeAssessment` | `summativeAssessment` | 27 |
+| Giving Feedback | `givingFeedback` | `givingFeedback` | 28 |
+| Resubmission | `resubmission` | `resubmission` | 29 |
+| Syllabi | `syllabi` | `syllabi` | 30 |
 
 ### CTL_Inst. Resource_Frameworks (category tree)
 
@@ -231,7 +257,7 @@ Note: sort jumps from 22 to 24 (no 23) in the live data — a gap in the source 
 | `associateTitle` | Text | **Associate tab.** Role label, e.g. "SoTL Faculty Associate" (hint: `"_____ Associate"`). For Faculty Associates — not yet rendered by any content block. |
 | `roleDescription` | Textarea | **Associate tab.** What the associate role covers. |
 | `termYearStart` / `termYearEnd` | Text | **Associate tab.** Associate's term years — separate field pair from the FDC tab's `serviceYearStart`/`serviceYearEnd`, don't conflate. |
-| `honorRecieved` | Relationship → CtlActivity (multi) | **Recipients tab.** One entry per honor won. A person shows up as a Past Recipient once per honor whose linked CtlActivity carries an Award/Grant/Fellowship/Teaching Grant/Research Grant category — see `ctl-content_past-award-recipients_opportunities.html`. No per-honor date lives on CtlPersonnel: that content block parses the year from a required `(YYYY)` suffix on each honor's own CtlActivity `title` instead. |
+| `honorRecieved` | Relationship → CtlActivity (multi) | **Recipients tab.** One entry per honor won. A person shows up as a Past Recipient once per honor whose linked CtlActivity carries an Award/Grant/Fellowship/Teaching Grant/Research Grant category — see `ctl-content_past-award-recipients_opportunities.html`. No per-honor date lives on CtlPersonnel: that content block parses the year from a required `(Semester YYYY)` or `(YYYY)` suffix on each honor's own CtlActivity `title` instead. |
 
 
 ## CtlService — Request Support page service cards
