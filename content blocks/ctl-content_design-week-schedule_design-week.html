@@ -1,0 +1,259 @@
+## Design Week: day-by-day session schedule.
+##
+## Shows every CtlActivity whose Short Description (or Title) contains the
+## tag "Design Week Day # | " (e.g. "Design Week Day 1 | With Jennifer Hall...").
+## The number decides which day the session appears under. The tag is
+## removed from the displayed title/description and shown as a
+## "Design Week Day #" pill above the title instead. Within a day, sessions
+## are ordered by start time.
+##
+## To reuse for a new year: update the three lists and $dwYear below.
+## Only records whose start date falls in $dwYear are shown (records with
+## no start date are shown too), so older years' tagged sessions drop off.
+
+## ---------------- settings ----------------
+#set($dwYear = "2027")
+#set($dwDayNums = ["1", "2", "3", "4", "5"])
+#set($dwDayDates = ["Monday, January 11", "Tuesday, January 12", "Wednesday, January 13", "Thursday, January 14", "Friday, January 15"])
+#set($dwDayThemes = ["Course Design Boot Camp &amp; Adjunct Development Day", "Accessible Course Design Day with Panorama", "Design Together!", "Technology-Enhanced Teaching Day", "Active Learning Strategies &amp; Alternative Assessments"])
+#set($dwTag = "Design Week Day ")
+## ------------------------------------------
+
+#set($tagLen = $dwTag.length())
+#set($todayKey = $date.format('yyyyMMdd', $date.getDate()))
+#set($allActivities = $dotcontent.pull("+contentType:CtlActivity +languageId:1 +live:true +deleted:false", 300, "score"))
+
+## Parallel lists, one entry per matching session.
+#set($dwItems = [])
+#set($dwDays = [])
+#set($dwTitles = [])
+#set($dwDescs = [])
+#set($dwKeys = [])
+#set($taggedCount = 0)
+#set($otherYearCount = 0)
+
+#foreach($item in $allActivities)
+    ## The tag can sit in the title or the short description; the title is
+    ## checked first. Whichever field holds it is shown with the tag removed.
+    #set($dayNum = "")
+    #set($cleanTitle = "$!item.title")
+    #set($cleanDesc = "$!item.shortDescription")
+    #set($fieldIdx = 0)
+    #foreach($src in [$cleanTitle, $cleanDesc])
+        #set($pIdx = $src.indexOf($dwTag))
+        #if($dayNum == "" && $pIdx >= 0)
+            #set($numStart = $pIdx + $tagLen)
+            #set($barIdx = $src.indexOf("|", $numStart))
+            #if($barIdx > $numStart)
+                #set($candidate = $src.substring($numStart, $barIdx).trim())
+                #if($candidate.matches('^[0-9]{1,2}$'))
+                    #set($dayNum = $candidate)
+                    #set($afterBar = $barIdx + 1)
+                    #set($beforeTag = $src.substring(0, $pIdx.intValue()).trim())
+                    #set($afterTag = $src.substring($afterBar))
+                    #set($stripped = "$beforeTag $afterTag")
+                    #set($stripped = $stripped.trim())
+                    #if($fieldIdx == 0)
+                        #set($cleanTitle = $stripped)
+                    #else
+                        #set($cleanDesc = $stripped)
+                    #end
+                #end
+            #end
+        #end
+        #set($fieldIdx = $fieldIdx + 1)
+    #end
+    #if($dayNum != "")
+        #set($taggedCount = $taggedCount + 1)
+        #set($inYear = true)
+        #if("$!item.eventStartDate" != "")
+            #set($inYear = ($date.format('yyyy', $item.eventStartDate) == $dwYear))
+        #end
+        #if($inYear)
+            #if($dayNum.length() == 1)
+                #set($dayPad = "0$dayNum")
+            #else
+                #set($dayPad = $dayNum)
+            #end
+            #if("$!item.eventStartTime" != "")
+                #set($timeKey = $date.format('HHmm', $item.eventStartTime))
+            #else
+                #set($timeKey = "9999")
+            #end
+            #set($dummy = $dwItems.add($item))
+            #set($dummy = $dwDays.add($dayNum))
+            #set($dummy = $dwTitles.add($cleanTitle))
+            #set($dummy = $dwDescs.add($cleanDesc))
+            #set($dummy = $dwKeys.add("$dayPad$timeKey"))
+        #else
+            #set($otherYearCount = $otherYearCount + 1)
+        #end
+    #end
+#end
+
+## ---- bubble sort ascending by day + start time (all lists in lockstep) ----
+#set($n = $dwItems.size())
+#foreach($i in [0..99])
+  #if($i < $n)
+    #set($limit = $n - $i - 1)
+    #foreach($j in [0..99])
+      #if($j < $limit)
+        #set($jPlus1 = $j + 1)
+        #set($keyA = $dwKeys.get($j))
+        #set($keyB = $dwKeys.get($jPlus1))
+        #if($keyA.compareTo($keyB) > 0)
+          #set($tmpItem = $dwItems.get($j))
+          #set($tmpDay = $dwDays.get($j))
+          #set($tmpTitle = $dwTitles.get($j))
+          #set($tmpDesc = $dwDescs.get($j))
+          #set($tmpKey = $dwKeys.get($j))
+          #set($dwItems[$j] = $dwItems.get($jPlus1))
+          #set($dwDays[$j] = $dwDays.get($jPlus1))
+          #set($dwTitles[$j] = $dwTitles.get($jPlus1))
+          #set($dwDescs[$j] = $dwDescs.get($jPlus1))
+          #set($dwKeys[$j] = $dwKeys.get($jPlus1))
+          #set($dwItems[$jPlus1] = $tmpItem)
+          #set($dwDays[$jPlus1] = $tmpDay)
+          #set($dwTitles[$jPlus1] = $tmpTitle)
+          #set($dwDescs[$jPlus1] = $tmpDesc)
+          #set($dwKeys[$jPlus1] = $tmpKey)
+        #end
+      #end
+    #end
+  #end
+#end
+
+#if($EDIT_MODE)
+    #set($unlistedDays = [])
+    #foreach($dn in $dwDays)
+        #if(!$dwDayNums.contains($dn) && !$unlistedDays.contains($dn))
+            #set($dummy = $unlistedDays.add($dn))
+        #end
+    #end
+    <div class="ctl-debug-box ctl-debug-box--warn">
+        &#128027; DEBUG: $allActivities.size() activities pulled, $taggedCount tagged "Design Week Day #", $dwItems.size() shown for $dwYear, $otherYearCount hidden (other years).
+        #if($unlistedDays.size() > 0) Day number(s) not in the settings list, not shown: $unlistedDays#end
+    </div>
+#end
+
+<style>
+.ctl-dw-schedule { container-type: inline-size; }
+.ctl-dw-jump { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 1.5rem; }
+.ctl-dw-jump a { display: inline-block; padding: 6px 14px; border: 1px solid var(--ctl-maroon); border-radius: 999px; color: var(--ctl-maroon); font-weight: 600; font-size: 0.85rem; text-decoration: none; }
+.ctl-dw-jump a:hover, .ctl-dw-jump a:focus-visible { background: var(--ctl-maroon); color: #fff; }
+.ctl-dw-day { margin-bottom: 2rem; scroll-margin-top: 1rem; }
+.ctl-dw-day-label { display: block; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--ctl-maroon); }
+.ctl-dw-day-theme { display: block; }
+.ctl-dw-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.ctl-dw-session { position: relative; display: grid; gap: 6px 20px; padding: 14px 16px; border: 1px solid #ddd; border-left: 4px solid var(--ctl-maroon); border-radius: 4px; background: #fff; }
+.ctl-dw-session.is-ended { border-left-color: #999; background: #f7f7f7; }
+.ctl-dw-time { font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
+.ctl-dw-pill { display: inline-block; margin-bottom: 6px; }
+.ctl-dw-title { font-size: 1.05rem; margin: 0 0 4px; }
+.ctl-dw-title a { color: inherit; }
+.ctl-dw-desc { margin: 0 0 6px; font-size: 0.92rem; white-space: pre-line; }
+.ctl-dw-meta { font-size: 0.85rem; color: #555; }
+.ctl-dw-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+.ctl-dw-actions .ctl-btn { position: relative; z-index: 2; }
+.ctl-dw-status { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #555; }
+.ctl-dw-empty { font-style: italic; color: #555; }
+@container (min-width: 620px) {
+  .ctl-dw-session { grid-template-columns: 9rem 1fr auto; align-items: start; }
+}
+</style>
+
+<section class="ctl-dw-schedule" aria-labelledby="ctlDwScheduleHeading">
+<h2 class="section-title" id="ctlDwScheduleHeading">Schedule</h2>
+
+<nav aria-label="Jump to a Design Week day">
+    <ul class="ctl-dw-jump">
+        #set($d = 0)
+        #foreach($dn in $dwDayNums)
+            #set($dayDate = $dwDayDates.get($d))
+            #set($commaIdx = $dayDate.indexOf(","))
+            #if($commaIdx > 0)
+                #set($dayShort = $dayDate.substring(0, $commaIdx.intValue()))
+            #else
+                #set($dayShort = $dayDate)
+            #end
+            <li><a href="#ctlDwDay$dn">Day $dn: $dayShort</a></li>
+            #set($d = $d + 1)
+        #end
+    </ul>
+</nav>
+
+#set($d = 0)
+#foreach($dn in $dwDayNums)
+    #set($dayDate = $dwDayDates.get($d))
+    #set($dayTheme = $dwDayThemes.get($d))
+    #set($dayCount = 0)
+    #foreach($dd in $dwDays)
+        #if($dd == $dn)
+            #set($dayCount = $dayCount + 1)
+        #end
+    #end
+    <section class="ctl-dw-day" id="ctlDwDay$dn" aria-labelledby="ctlDwDayHeading$dn">
+        <h3 id="ctlDwDayHeading$dn">
+            <span class="ctl-dw-day-label">Day $dn &middot; $dayDate</span>
+            <span class="ctl-dw-day-theme">$dayTheme</span>
+        </h3>
+        #if($dayCount > 0)
+            <ul class="ctl-dw-list">
+            #set($k = 0)
+            #foreach($item in $dwItems)
+                #if($dwDays.get($k) == $dn)
+                    #set($cardTitle = $dwTitles.get($k))
+                    #set($cardDesc = $dwDescs.get($k))
+                    #if("$!item.eventEndDate" != "")
+                        #set($endKey = $date.format('yyyyMMdd', $item.eventEndDate))
+                    #elseif("$!item.eventStartDate" != "")
+                        #set($endKey = $date.format('yyyyMMdd', $item.eventStartDate))
+                    #else
+                        #set($endKey = "99999999")
+                    #end
+                    #set($isEnded = ($endKey.compareTo($todayKey) < 0))
+                    #set($isFull = $item.signupCapacityReached.selectedValues.contains("true"))
+                    #set($hasLink = ("$!item.registerApplyLink" != "" && "$!item.registerApplyLink" != "http://"))
+                    <li class="ctl-dw-session#if($isEnded) is-ended#end">
+                        <div class="ctl-dw-time">
+                            #if("$!item.eventStartTime" != "")
+                                <span class="visually-hidden">Time:</span>
+                                $date.format('h:mma', $item.eventStartTime).toLowerCase()#if("$!item.eventEndTime" != "") &ndash; $date.format('h:mma', $item.eventEndTime).toLowerCase()#end
+                            #else
+                                Time TBA
+                            #end
+                        </div>
+                        <div class="ctl-dw-body">
+                            <span class="ctl-cat-tag ctl-series-pill ctl-dw-pill"><i class="bi bi-calendar-week" aria-hidden="true"></i>Design Week Day $dn</span>
+                            <h4 class="ctl-dw-title">
+                                <a href="/centers/ctl/activities/$item.urlMapPattern" class="stretched-link">$cardTitle</a>
+                            </h4>
+                            #if("$cardDesc" != "")
+                                <p class="ctl-dw-desc">$cardDesc</p>
+                            #end
+                            <div class="ctl-dw-meta">
+                                <i class="bi bi-geo-alt" aria-hidden="true"></i><span class="visually-hidden">Location:</span>
+                                #if("$!item.eventLocation" != "")$item.eventLocation#else Virtual (Microsoft Teams)#end
+                            </div>
+                        </div>
+                        <div class="ctl-dw-actions">
+                            #if($isEnded)
+                                <span class="ctl-dw-status">Session ended</span>
+                            #elseif($isFull)
+                                <span class="ctl-dw-status">Registration full</span>
+                            #elseif($hasLink)
+                                <a href="$item.registerApplyLink" target="_blank" rel="noopener noreferrer" class="ctl-btn">Register<span class="visually-hidden"> for $cardTitle (opens in new tab)</span></a>
+                            #end
+                        </div>
+                    </li>
+                #end
+                #set($k = $k + 1)
+            #end
+            </ul>
+        #else
+            <p class="ctl-dw-empty">Sessions for this day will be posted soon.</p>
+        #end
+    </section>
+    #set($d = $d + 1)
+#end
+</section>
