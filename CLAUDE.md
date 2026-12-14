@@ -60,6 +60,7 @@ All under `/centers/ctl/`:
    * 2.1 **Request a GIFT** (standalone service detail page, not in main nav) — `/centers/ctl/pages/request-a-gift`
 3. **Events** (Level 1 – Landing Page) — `/centers/ctl/events`
    * 3.1 **Activity Detail Page** (Level 3 / Dynamic) — `/centers/ctl/activities/{urlMapPattern}` (shared content block)
+   * 3.2 **Design Week 2027** (time-limited, not in main nav) — page stored at `/centers/ctl/pages/design-week-2027`; the featured banner links to `/centers/ctl/design-week-2027`, which depends on an IT-managed Vanity URL (requested, not yet live). Unpublish/archive after the event.
 4. **Opportunities** (Level 1 – Landing Page) — `/centers/ctl/opportunities`
    * 4.1 **Awards** (Level 2) — `/centers/ctl/opportunities/awards`
      * 4.1.1 **Activity Detail Page** (Level 3 / Dynamic) — same shared content block as 3.1
@@ -120,16 +121,17 @@ All files below live in `content blocks/`, prefixed `ctl-content_`.
 
 | Page | File(s) | Content Type(s) |
 |----|----|----|
-| Welcome to the CTL (home) | `ctl-content_home-nav-tiles.html`, `ctl-content_upcoming-activities-carousel.html`, `ctl-content_featured-instructional-resources.html` | CtlActivity, CtlInstructionalResource |
+| Welcome to the CTL (home) | `ctl-content_home-nav-tiles.html`, `ctl-content_design-week-featured.html` (optional), `ctl-content_upcoming-activities-carousel.html`, `ctl-content_featured-instructional-resources.html` | CtlActivity, CtlInstructionalResource |
 | Request Support | `ctl-content_our-services.html`, `ctl-content_ctl-staff-profiles.html` (2nd instance) | CtlService, CtlPersonnel |
 | Request Support > Request a GIFT | `ctl-content_request-a-gift.html` | — |
-| Events | `ctl-content_events-overview_events.html`, `ctl-content_happening-now-events.html`, `ctl-content_upcoming-events.html`, `ctl-content_past-events_events.html` | CtlActivity |
+| Events | `ctl-content_design-week-featured.html`, `ctl-content_events-overview_events.html`, `ctl-content_happening-now-events.html`, `ctl-content_upcoming-events.html`, `ctl-content_past-events_events.html` | CtlActivity |
 | Events / Opportunities > Activity Detail | `ctl-content_activity-detail.html` (shared) | CtlActivity |
 | Opportunities | `ctl-content_opportunities-overview_opportunities.html`, `ctl-content_all-opportunities_opportunities.html` (master list) | CtlActivity |
 | Opportunities > Awards | `ctl-content_awards_opportunities.html` | CtlActivity |
 | Opportunities > Grants & Funding | `ctl-content_grants-funding_opportunities.html` | CtlActivity |
 | Opportunities > Programs & Communities | `ctl-content_programs-communities_opportunities.html` | CtlActivity |
 | Opportunities > Past Recipients | `ctl-content_past-award-recipients_opportunities.html` | CtlPersonnel, CtlActivity |
+| Design Week | `ctl-content_design-week-overview_design-week.html`, `ctl-content_design-week-schedule_design-week.html` | CtlActivity |
 | Resources | `ctl-content_resources-overview.html` | — |
 | Resources > For Instructional Design | `ctl-content_instRes-parent.html` | CtlInstructionalResource |
 | Resources > For Instructional Design > Detail | `ctl-content_instRes-detail` | CtlInstructionalResource |
@@ -179,9 +181,25 @@ plain-language for CTL colleagues).
   `String.compareTo()` (returns an int, so it avoids the broken String `<`/`>`), not epoch
   ms — date fields resolve to midnight, so an epoch comparison would mark a same-day event
   past.
+* Series pill: a CtlActivity `shortDescription` containing `Design Week Day # | ` renders
+  that prefix as a `.ctl-series-pill` and the remainder as the description (parse variables
+  `$dwPill` / `$dwDesc`). Duplicated in Upcoming Events, Happening Now, Past Events, the home
+  carousel, and Activity Detail (detail shows only the pill, in its tags row). The
+  Opportunities blocks don't parse it.
 * Events are partitioned into three non-overlapping sections: Happening Now (start <= today
   <= end), Upcoming (start after today, plus blank-date items sorted last), Past (end before
   today).
+
+**ctl-content_design-week-featured.html**
+
+* Static featured-event promo banner (settings at the top; styles are `.ctl-fe-*` in the
+  shared stylesheet, not inline), linking to the Design Week page rather than the activity
+  detail page. Renders nothing on the live site from the day after `$feEndKey` (edit mode
+  shows a note instead); eyebrow switches to "Happening Now" between `$feStartKey` and
+  `$feEndKey`.
+* The promoted record is hidden from Upcoming Events, Happening Now, Past Events, and the home
+  carousel via a `$featuredSlugs` list (urlMapPattern values) at the top of each of those
+  blocks. Featuring another record means adding its slug to all four lists.
 
 **ctl-content_activity-detail.html**
 
@@ -327,6 +345,22 @@ plain-language for CTL colleagues).
   containing "chair", then ascending `serviceYearStart` (blank = 999999). A
   case-insensitive "phd" in `degrees` appends ", PhD" to the name. Email is intentionally
   hidden on FDC cards.
+
+**ctl-content_design-week-schedule_design-week.html**
+
+* Membership is by text tag, not category: a CtlActivity is included when its
+  `shortDescription` (or `title`) contains `Design Week Day # | `. The number (text between
+  the tag and the first `|`) picks the day. The tag is stripped from that field for display
+  and rendered as a `.ctl-series-pill` instead.
+* Day dates/themes, the year, and the day-number list are hardcoded settings at the top.
+  Records whose `eventStartDate` falls outside `$dwYear` are skipped (blank dates kept);
+  day numbers missing from the settings list are not rendered but are named in the
+  edit-mode debug box.
+* Sorted in lockstep parallel arrays by a `{2-digit day}{HHmm}` string key; blank start
+  time sorts last in its day. No inline script.
+* Register button uses `registerApplyLink` (Teams webinar registration); hidden once the
+  session's end/start day has passed or `signupCapacityReached` is checked. Blank
+  `eventLocation` renders "Virtual (Microsoft Teams)".
 
 **ctl-content_reports-grid.html**
 

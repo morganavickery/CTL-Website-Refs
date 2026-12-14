@@ -602,6 +602,7 @@
   order: 1;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
   margin-bottom: 10px;
 }
@@ -617,6 +618,22 @@
   border-radius: 4px;
   display: inline-block;
   line-height: 1;
+}
+.ctl-series-pill {
+  /* Event-series pill (e.g. "Design Week Day 1"), parsed from a
+     "Series Name # | " prefix on CtlActivity.shortDescription. Paired with
+     .ctl-cat-tag or .ctl-tag for base sizing; set apart from category tags
+     by the solid maroon fill, rounded ends, mixed case, and a calendar icon. */
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  background-color: var(--ctl-maroon);
+  border-color: var(--ctl-maroon);
+  border-radius: 999px;
+  color: #fff;
+  text-transform: none;
+  letter-spacing: 0.2px;
 }
 .ctl-cat-tag-muted {
   color: var(--ctl-gray-text);
@@ -1956,6 +1973,7 @@
 .ctl-detail-tags-row {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
   margin-bottom: 10px;
 }
@@ -3029,6 +3047,210 @@
 }
 
 /* ============================================================
+   Featured event promo banner — ctl-content_design-week-featured.html
+   (top of the Events page, optionally the home page). Maroon gradient
+   banner: white date stamp, eyebrow pill, title, format line, blurb, and a
+   white pill CTA. The title's .stretched-link makes the whole banner
+   clickable; the CTA sits above it. Stacked when the banner is narrow;
+   stamp | body (| optional photo) side by side from 40rem. White text on
+   the gradient is 8.1:1 at its lightest (#8A2A2B).
+   ============================================================ */
+.ctl-fe {
+  container-type: inline-size;
+  margin-bottom: 2rem;
+}
+.ctl-fe-banner {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 10px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--ctl-maroon) 0%, #5E1C1D 100%);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+  transition: box-shadow 0.15s ease;
+}
+.ctl-fe-banner:hover {
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.25);
+}
+/* Decorative circles. */
+.ctl-fe-banner::before,
+.ctl-fe-banner::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+}
+.ctl-fe-banner::before {
+  width: 280px;
+  height: 280px;
+  top: -110px;
+  right: -70px;
+}
+.ctl-fe-banner::after {
+  width: 180px;
+  height: 180px;
+  bottom: -90px;
+  left: 35%;
+}
+.ctl-fe-stamp {
+  display: grid;
+  justify-items: center;
+  width: fit-content;
+  margin: 22px 22px 0;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ctl-maroon);
+  line-height: 1.1;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+.ctl-fe-stamp-month,
+.ctl-fe-stamp-year {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.ctl-fe-stamp-days {
+  font-size: 1.6rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ctl-fe-body {
+  min-width: 0;
+  padding: 16px 22px 24px;
+}
+.ctl-fe-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 3px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+.ctl-fe-title,
+.ctl-fe-title a {
+  color: #fff;
+}
+.ctl-fe-title {
+  margin: 0 0 6px;
+  font-size: 1.9rem;
+  line-height: 1.15;
+}
+.ctl-fe-title a {
+  text-decoration: none;
+}
+.ctl-fe-title a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.ctl-fe-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+}
+.ctl-fe-blurb {
+  max-width: 46rem;
+  margin: 0 0 18px;
+  color: #fff;
+}
+.ctl-fe-cta {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ctl-maroon);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.ctl-fe-cta:hover,
+.ctl-fe-cta:focus-visible {
+  background: transparent;
+  color: #fff;
+  text-decoration: none;
+}
+.ctl-fe-cta .bi {
+  transition: transform 0.15s ease;
+}
+.ctl-fe-cta:hover .bi {
+  transform: translateX(3px);
+}
+.ctl-fe-img {
+  display: block;
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+@container (min-width: 40rem) {
+  .ctl-fe-banner {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .ctl-fe-banner--img {
+    grid-template-columns: auto minmax(0, 1fr) minmax(180px, 30%);
+  }
+  .ctl-fe-stamp {
+    min-width: 7.5rem;
+    margin: 28px 0 28px 30px;
+    padding: 14px 18px;
+  }
+  .ctl-fe-stamp-days {
+    font-size: 2rem;
+  }
+  .ctl-fe-body {
+    padding: 28px 32px 28px 26px;
+  }
+  .ctl-fe-img {
+    height: 100%;
+    min-height: 220px;
+  }
+}
+/* Focus: the page-wide maroon ring would vanish on the maroon banner, so
+   the whole banner gets the ring (outside it, on the page background) when
+   its title link has focus, and the CTA gets a white ring. */
+.ctl-fe .ctl-fe-banner:has(.stretched-link:focus-visible) {
+  outline: 3px solid var(--ctl-focus);
+  outline-offset: 3px;
+}
+.ctl-fe .ctl-fe-title a:focus-visible {
+  outline: none;
+}
+.ctl-fe .ctl-fe-cta:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+@supports not selector(:has(*)) {
+  .ctl-fe .ctl-fe-title a:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+}
+
+/* ============================================================
    Accessibility layer (WCAG 2.1 AA) — kept last so these rules win ties
    with the component rules above. Covers: links in running text, keyboard
    focus rings, reduced motion, and Windows High Contrast (forced colors).
@@ -3171,7 +3393,11 @@
   .ctl-badge-now,
   .ctl-badge-neutral,
   .ctl-res-featured-flag,
-  .ctl-gift-step-num {
+  .ctl-gift-step-num,
+  .ctl-fe-banner,
+  .ctl-fe-stamp,
+  .ctl-fe-eyebrow,
+  .ctl-fe-cta {
     border: 1px solid CanvasText !important;
   }
   /* Focus rings follow the system highlight color. */

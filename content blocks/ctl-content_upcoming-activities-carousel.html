@@ -27,6 +27,9 @@
 
 ## ---- build parallel arrays (item / relevantDateMs / isEvent / isOpp), skip anything
 ##      without a usable future date ----
+## Records promoted by a featured-event block (e.g. ctl-content_design-week-featured.html)
+## are skipped here so they don't also show as a regular card. Matched by urlMapPattern.
+#set($featuredSlugs = ["event-design-week-2027"])
 #set($upcomingItems = [])
 #set($upcomingMs = [])
 #set($upcomingIsEvent = [])
@@ -34,6 +37,10 @@
 #foreach($item in $allActivities)
     #set($isEventItem = $item.isEvent.selectedValues.contains("true"))
     #set($isOppItem = $item.isOpportunity.selectedValues.contains("true"))
+    #if($featuredSlugs.contains("$!item.urlMapPattern"))
+        #set($isEventItem = false)
+        #set($isOppItem = false)
+    #end
 
     #set($relevantMs = 0)
     #if($isEventItem)
@@ -109,6 +116,22 @@
       #set($slideCount = 0)
       #foreach($item in $upcomingItems)
         #set($slideCount = $slideCount + 1)
+        ## Series pill: a short description starting "Design Week Day # | " shows
+        ## that prefix as a pill and the rest as the description.
+        #set($dwDesc = "$!item.shortDescription")
+        #set($dwPill = "")
+        #set($dwTagIdx = $dwDesc.indexOf("Design Week Day "))
+        #if($dwTagIdx >= 0)
+            #set($dwBar = $dwDesc.indexOf("|", $dwTagIdx))
+            #if($dwBar > $dwTagIdx)
+                #set($dwPill = $dwDesc.substring($dwTagIdx.intValue(), $dwBar.intValue()).trim())
+                #set($dwAfter = $dwBar + 1)
+                #set($dwBefore = $dwDesc.substring(0, $dwTagIdx.intValue()).trim())
+                #set($dwRest = $dwDesc.substring($dwAfter.intValue()).trim())
+                #set($dwDesc = "$dwBefore $dwRest")
+                #set($dwDesc = $dwDesc.trim())
+            #end
+        #end
         #set($slideIdx = $slideCount - 1)
         #set($isEventItem = $upcomingIsEvent.get($slideIdx))
         #set($isOppItem = $upcomingIsOpp.get($slideIdx))
@@ -142,6 +165,7 @@
             #end
             <div class="card-body">
               <span class="ctl-badge mb-2" style="background-color: var(--ctl-maroon-tint); color: var(--ctl-maroon);">$badgeLabel</span>
+              #if($dwPill != "")<span class="ctl-cat-tag ctl-series-pill mb-2"><i class="bi bi-calendar-week" aria-hidden="true"></i>$dwPill</span>#end
               <h3 class="h5 card-title">
                 <a href="/centers/ctl/activities/$item.urlMapPattern" class="stretched-link">$item.title</a>
               </h3>
@@ -162,8 +186,8 @@
                   <li class="d-flex gap-2"><i class="bi bi-send" aria-hidden="true"></i><span><strong>Submissions due:</strong> $date.format('MMM d, yyyy', $item.submissionDeadline)</span></li>
                 #end
               </ul>
-              #if("$!item.shortDescription" != "")
-                <p class="card-text">$item.shortDescription</p>
+              #if($dwDesc != "")
+                <p class="card-text">$dwDesc</p>
               #end
             </div>
           </div>

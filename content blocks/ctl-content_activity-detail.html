@@ -176,13 +176,31 @@
         <article class="ctl-detail-article">
 
             ## ---- 1. Activity title / heading ----
+            ## Series pill: a short description starting "Design Week Day # | " shows
+            ## that prefix as a pill and the rest as the description.
+            #set($dwDesc = "$!item.shortDescription")
+            #set($dwPill = "")
+            #set($dwTagIdx = $dwDesc.indexOf("Design Week Day "))
+            #if($dwTagIdx >= 0)
+                #set($dwBar = $dwDesc.indexOf("|", $dwTagIdx))
+                #if($dwBar > $dwTagIdx)
+                    #set($dwPill = $dwDesc.substring($dwTagIdx.intValue(), $dwBar.intValue()).trim())
+                    #set($dwAfter = $dwBar + 1)
+                    #set($dwBefore = $dwDesc.substring(0, $dwTagIdx.intValue()).trim())
+                    #set($dwRest = $dwDesc.substring($dwAfter.intValue()).trim())
+                    #set($dwDesc = "$dwBefore $dwRest")
+                    #set($dwDesc = $dwDesc.trim())
+                #end
+            #end
             #if("$!item.thumbnail.fileName" != "")
                 ## Decorative header image; the title heading below carries the name.
                 <img src="$item.thumbnail.path$item.thumbnail.fileName" alt="" class="ctl-detail-thumb" />
             #end
 
-            #if($item.categories && $item.categories.size() > 0)
+            #set($hasCats = ($item.categories && $item.categories.size() > 0))
+            #if($hasCats || $dwPill != "")
                 <div class="ctl-detail-tags-row">
+                    #if($dwPill != "")<span class="ctl-tag ctl-series-pill"><i class="bi bi-calendar-week" aria-hidden="true"></i>$dwPill</span>#end
                     #foreach($cat in $item.categories)
                         #if("$!cat.categoryName" != "")
                             <span class="ctl-tag">$cat.categoryName</span>

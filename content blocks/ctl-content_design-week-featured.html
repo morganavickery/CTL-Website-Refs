@@ -1,0 +1,68 @@
+## Featured event promo banner: Design Week. Place at the top of the Events
+## page (and optionally the home page). Static copy; edit the settings below.
+## Styles live in the shared stylesheet (.ctl-fe-* in styles/ctl-widgets.css).
+##
+## Visibility: shows until $feEndKey, labeled "Happening Now" from
+## $feStartKey through $feEndKey, and renders nothing on the live site from
+## the day after $feEndKey (editors see a short note in edit mode instead).
+## The whole banner links to the Design Week page, not the activity detail page.
+##
+## The matching CtlActivity record (slug in $featuredSlugs in the Events
+## blocks and home carousel) is hidden from those listings so it doesn't
+## appear twice. To feature a different event, copy this block, change the
+## settings, and add the record's slug to $featuredSlugs in those blocks.
+
+## ---------------- settings ----------------
+#set($feTitle = "Design Week 2027")
+## Date stamp on the left of the banner.
+#set($feMonth = "Jan")
+#set($feDays = "11&ndash;15")
+#set($feYear = "2027")
+#set($feFormat = "Live webinars on Microsoft Teams")
+#set($feBlurb = "Five days of short, practical workshops to get your spring courses ready. Attend sessions across the week to earn a Teaching Enhancement Certificate.")
+#set($feLink = "/centers/ctl/design-week-2027")
+#set($feButton = "See the Schedule &amp; Register")
+## First and last day, as yyyyMMdd.
+#set($feStartKey = "20270111")
+#set($feEndKey = "20270115")
+## Optional photo on the right of the banner: full path to an image file asset, or leave "".
+#set($feImage = "")
+## ------------------------------------------
+
+#set($feTodayKey = $date.format('yyyyMMdd', $date.getDate()))
+#set($feEnded = ($feEndKey.compareTo($feTodayKey) < 0))
+#set($feLive = ($feStartKey.compareTo($feTodayKey) <= 0 && !$feEnded))
+
+#if($feEnded)
+    #if($EDIT_MODE)
+        <div class="ctl-debug-box ctl-debug-box--neutral">Featured event "$feTitle" ended ($feEndKey) and is hidden on the live site. Update this block's settings to feature another event, or remove it from the page.</div>
+    #end
+#else
+<section class="ctl-fe" aria-labelledby="ctlFeaturedEventTitle">
+    <div class="ctl-fe-banner#if("$feImage" != "") ctl-fe-banner--img#end">
+        <div class="ctl-fe-stamp">
+            <span class="ctl-fe-stamp-month">$feMonth</span>
+            <span class="ctl-fe-stamp-days">$feDays</span>
+            <span class="ctl-fe-stamp-year">$feYear</span>
+        </div>
+        <div class="ctl-fe-body">
+            <span class="ctl-fe-eyebrow">
+                #if($feLive)
+                    <i class="bi bi-broadcast" aria-hidden="true"></i> Happening Now
+                #else
+                    <i class="bi bi-star-fill" aria-hidden="true"></i> Featured Event
+                #end
+            </span>
+            <h2 class="ctl-fe-title" id="ctlFeaturedEventTitle">
+                <a href="$feLink" class="stretched-link">$feTitle</a>
+            </h2>
+            <p class="ctl-fe-meta"><i class="bi bi-laptop" aria-hidden="true"></i> $feFormat</p>
+            <p class="ctl-fe-blurb">$feBlurb</p>
+            <a href="$feLink" class="ctl-fe-cta">$feButton <i class="bi bi-arrow-right" aria-hidden="true"></i><span class="visually-hidden">: $feTitle</span></a>
+        </div>
+        #if("$feImage" != "")
+            <img src="$feImage" alt="" class="ctl-fe-img" />
+        #end
+    </div>
+</section>
+#end

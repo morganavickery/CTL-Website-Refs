@@ -4,6 +4,13 @@
 
 ## Open
 
+- [ ] Import `imports (populated)/CTL_Activity_update_design-week-2027.csv` (updates the 17 Design Week records by Identifier)
+- [ ] Upload `styles/ctl-widgets.css` (v31) and re-paste the side-nav block, Upcoming Events, Happening Now, Past Events, home carousel, Activity Detail, and Design Week schedule blocks
+- [ ] Add `ctl-content_design-week-featured.html` to the top of the Events page (and optionally the home page)
+- [ ] Request Vanity URL from IT: `/centers/ctl/{name}` -> `/centers/ctl/pages/{name}` (or single `/centers/ctl/design-week-2027`); confirm live before placing the featured banner
+- [ ] Unpublish/archive the Design Week page and featured banner after January 15, 2027
+- [ ] Create the Design Week page in dotCMS and add the overview + schedule content blocks
+- [ ] Confirm the certificate "category" requirement and final day themes for Design Week
 - [ ] Upload updated `styles/ctl-widgets.css`, then re-paste the staff profiles (both instances), home nav tiles, Resources overview, Opportunities overview, For Instructional Design listing, and For Technologies listing blocks
 - [ ] Spot-check card/tile pages on a phone and a tablet after the stylesheet upload
 - [ ] breadcrumb errors -- home links to cortland home, not ctl home

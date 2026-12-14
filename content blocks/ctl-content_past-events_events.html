@@ -4,9 +4,12 @@
 #set($now = $date.getDate())
 #set($todayKey = $date.format('yyyyMMdd', $now))
 #set($allActivities = $dotcontent.pull("+contentType:CtlActivity +languageId:1 +live:true +deleted:false", 100, "score"))
+## Records promoted by a featured-event block (e.g. ctl-content_design-week-featured.html)
+## are skipped here so they don't also show as a regular card. Matched by urlMapPattern.
+#set($featuredSlugs = ["event-design-week-2027"])
 #set($allEvents = [])
 #foreach($item in $allActivities)
-    #if($item.isEvent.selectedValues.contains("true"))
+    #if($item.isEvent.selectedValues.contains("true") && !$featuredSlugs.contains("$!item.urlMapPattern"))
         #set($dummy = $allEvents.add($item))
     #end
 #end
@@ -65,10 +68,28 @@
 <div class="ctl-past-events-grid ctl-listing-indent"#if($pastList.size() > 0) role="list"#end>
     #if($pastList.size() > 0)
         #foreach($item in $pastList)
+            ## Series pill: a short description starting "Design Week Day # | " shows
+            ## that prefix as a pill and the rest as the description.
+            #set($dwDesc = "$!item.shortDescription")
+            #set($dwPill = "")
+            #set($dwTagIdx = $dwDesc.indexOf("Design Week Day "))
+            #if($dwTagIdx >= 0)
+                #set($dwBar = $dwDesc.indexOf("|", $dwTagIdx))
+                #if($dwBar > $dwTagIdx)
+                    #set($dwPill = $dwDesc.substring($dwTagIdx.intValue(), $dwBar.intValue()).trim())
+                    #set($dwAfter = $dwBar + 1)
+                    #set($dwBefore = $dwDesc.substring(0, $dwTagIdx.intValue()).trim())
+                    #set($dwRest = $dwDesc.substring($dwAfter.intValue()).trim())
+                    #set($dwDesc = "$dwBefore $dwRest")
+                    #set($dwDesc = $dwDesc.trim())
+                #end
+            #end
             <div class="ctl-listing-card-compact ctl-hover-lift" role="listitem">
                 <div class="ctl-listing-head ctl-listing-head-tight">
-                    #if($item.categories && $item.categories.size() > 0)
+                    #set($hasCats = ($item.categories && $item.categories.size() > 0))
+                    #if($hasCats || $dwPill != "")
                         <div class="ctl-listing-tags-row">
+                            #if($dwPill != "")<span class="ctl-cat-tag ctl-series-pill"><i class="bi bi-calendar-week" aria-hidden="true"></i>$dwPill</span>#end
                             #foreach($cat in $item.categories)
                                 #if("$!cat.categoryName" != "")
                                     <span class="ctl-cat-tag">$cat.categoryName</span>
@@ -87,8 +108,8 @@
                     </div>
                 #end
                 <div class="ctl-listing-divider" aria-hidden="true"></div>
-                #if("$!item.shortDescription" != "")
-                    <div class="ctl-listing-desc-block">$item.shortDescription</div>
+                #if($dwDesc != "")
+                    <div class="ctl-listing-desc-block">$dwDesc</div>
                 #end
                 <div>
                     <a href="/centers/ctl/activities/$item.urlMapPattern" class="btn btn-default btn-sm">Details<span class="visually-hidden"> for $item.title</span></a>

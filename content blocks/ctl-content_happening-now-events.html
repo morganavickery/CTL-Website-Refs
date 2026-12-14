@@ -4,9 +4,12 @@
 #set($now = $date.getDate())
 #set($todayKey = $date.format('yyyyMMdd', $now))
 #set($allActivities = $dotcontent.pull("+contentType:CtlActivity +languageId:1 +live:true +deleted:false", 100, "score"))
+## Records promoted by a featured-event block (e.g. ctl-content_design-week-featured.html)
+## are skipped here so they don't also show as a regular card. Matched by urlMapPattern.
+#set($featuredSlugs = ["event-design-week-2027"])
 #set($allEvents = [])
 #foreach($item in $allActivities)
-    #if($item.isEvent.selectedValues.contains("true"))
+    #if($item.isEvent.selectedValues.contains("true") && !$featuredSlugs.contains("$!item.urlMapPattern"))
         #set($dummy = $allEvents.add($item))
     #end
 #end
@@ -70,6 +73,22 @@
 <h2 class="section-title" id="ctlHappeningNowHeading">Happening Now</h2>
 <div class="event-listing-group ctl-listing-indent ctl-listing-indent-bottom" role="list">
     #foreach($item in $happeningNowList)
+        ## Series pill: a short description starting "Design Week Day # | " shows
+        ## that prefix as a pill and the rest as the description.
+        #set($dwDesc = "$!item.shortDescription")
+        #set($dwPill = "")
+        #set($dwTagIdx = $dwDesc.indexOf("Design Week Day "))
+        #if($dwTagIdx >= 0)
+            #set($dwBar = $dwDesc.indexOf("|", $dwTagIdx))
+            #if($dwBar > $dwTagIdx)
+                #set($dwPill = $dwDesc.substring($dwTagIdx.intValue(), $dwBar.intValue()).trim())
+                #set($dwAfter = $dwBar + 1)
+                #set($dwBefore = $dwDesc.substring(0, $dwTagIdx.intValue()).trim())
+                #set($dwRest = $dwDesc.substring($dwAfter.intValue()).trim())
+                #set($dwDesc = "$dwBefore $dwRest")
+                #set($dwDesc = $dwDesc.trim())
+            #end
+        #end
         <div class="ctl-listing-card ctl-hover-lift ctl-listing-card-now" role="listitem">
             #if("$!item.thumbnail.fileName" != "")
                 <div class="ctl-listing-thumb-wrap">
@@ -80,6 +99,7 @@
                 <div class="ctl-listing-head">
                     <div class="ctl-listing-tags-row">
                         <span class="ctl-badge ctl-badge-now">Happening Now</span>
+                        #if($dwPill != "")<span class="ctl-cat-tag ctl-series-pill"><i class="bi bi-calendar-week" aria-hidden="true"></i>$dwPill</span>#end
                         #if($item.categories && $item.categories.size() > 0)
                             #foreach($cat in $item.categories)
                                 #if("$!cat.categoryName" != "")
@@ -116,8 +136,8 @@
                 </div>
                 <div class="ctl-listing-divider ctl-listing-divider-spaced" aria-hidden="true"></div>
                 <div class="ctl-listing-footer">
-                    #if("$!item.shortDescription" != "")
-                        <div class="ctl-listing-desc-inline">$item.shortDescription</div>
+                    #if($dwDesc != "")
+                        <div class="ctl-listing-desc-inline">$dwDesc</div>
                     #end
                     <div class="ctl-listing-actions">
                         #if("$!item.registerApplyLink" != "" && "$!item.registerApplyLink" != "http://")
